@@ -1,0 +1,1297 @@
+/* ── Geist ── */
+@font-face {
+  font-family: 'Geist';
+  src: url('https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * ╔══════════════════════════════════════════════════════════════════╗
+ * ║  NUMI DESIGN SYSTEM - v2.0                                       ║
+ * ║  Brand Identity for customer-facing and internal UI              ║
+ * ║                                                                  ║
+ * ║  Principles:                                                     ║
+ * ║  · No gradients. Color communicates state, not decoration.       ║
+ * ║  · Data-first. Designed for operators, not onlookers.            ║
+ * ║  · Monospace for numbers and data. Sans-serif for prose.         ║
+ * ║  · Trust through precision: sharp edges, clear affordances.      ║
+ * ║  · Black & white light mode. Warm neutrals. Geist typeface.      ║
+ * ╚══════════════════════════════════════════════════════════════════╝
+ */
+
+/* ─────────────────────────────────────────────────────────────────
+   TOKENS
+   ───────────────────────────────────────────────────────────────── */
+
+:root {
+
+  /* ── Color: Backgrounds ── */
+  --numi-bg:          #f7f7f7;   /* app shell - warm neutral */
+  --numi-bg-raised:   #ffffff;   /* cards, panels */
+  --numi-bg-overlay:  #efefef;   /* hover, inline blocks */
+  --numi-bg-sunken:   #e8e8e8;   /* inputs, code areas */
+
+  /* ── Color: Borders ── */
+  --numi-border:          #e4e4e4;   /* default divider */
+  --numi-border-mid:      #d0d0d0;   /* card edges */
+  --numi-border-strong:   #b0b0b0;   /* focus, active */
+
+  /* ── Color: Text ── */
+  --numi-text:          #2b2b2b;   /* primary content - warm near-black */
+  --numi-text-sub:      #595959;   /* secondary, descriptions */
+  --numi-text-muted:    #737373;   /* labels, placeholders */
+  --numi-text-disabled: #b8b8b8;   /* disabled */
+
+  /* ── Color: Accent - Near-black (B&W style) ── */
+  --numi-accent:        #1a1a1a;   /* primary interactive */
+  --numi-accent-hi:     #000000;   /* text on light, icons */
+  --numi-accent-dim:    #f0f0f0;   /* low-contrast tinted bg */
+  --numi-accent-subtle: #f7f7f7;   /* very dim tinted bg */
+  --numi-accent-border: #d4d4d4;   /* accent-tinted border */
+
+  /* ── Color: Signal - Positive (PoA High) ── */
+  --numi-green:         #059669;
+  --numi-green-hi:      #047857;
+  --numi-green-dim:     #d1fae5;
+  --numi-green-border:  #6ee7b7;
+
+  /* ── Color: Signal - Warning (PoA Mid) ── */
+  --numi-yellow:        #d97706;
+  --numi-yellow-hi:     #92400e;
+  --numi-yellow-dim:    #fef3c7;
+  --numi-yellow-border: #fde68a;
+
+  /* ── Color: Signal - Danger (PoA Low) ── */
+  --numi-red:           #dc2626;
+  --numi-red-hi:        #991b1b;
+  --numi-red-dim:       #fee2e2;
+  --numi-red-border:    #fca5a5;
+
+  /* ── Color: Signal - Info ── */
+  --numi-blue:          #2563eb;
+  --numi-blue-hi:       #1e40af;
+  --numi-blue-dim:      #dbeafe;
+  --numi-blue-border:   #bfdbfe;
+
+  /* ── Typography ── */
+  --numi-font:         'Geist', system-ui, -apple-system, sans-serif;
+  --numi-font-display: 'Geist', system-ui, sans-serif;
+  --numi-font-mono:    'Geist Mono', ui-monospace, monospace;
+
+  /* ── Type Scale ── */
+  --numi-text-2xs: 10px;
+  --numi-text-xs:  11px;
+  --numi-text-sm:  12px;
+  --numi-text-md:  13px;
+  --numi-text-base: 14px;
+  --numi-text-lg:  16px;
+  --numi-text-xl:  20px;
+  --numi-text-2xl: 24px;
+  --numi-text-3xl: 32px;
+
+  /* ── Font Weight ── */
+  --numi-weight-normal:   400;
+  --numi-weight-medium:   500;
+  --numi-weight-semibold: 600;
+  --numi-weight-bold:     700;
+
+  /* ── Line Height ── */
+  --numi-leading-tight:   1.25;
+  --numi-leading-snug:    1.4;
+  --numi-leading-normal:  1.55;
+  --numi-leading-relaxed: 1.75;
+
+  /* ── Spacing ── */
+  --numi-sp-1:  4px;
+  --numi-sp-2:  8px;
+  --numi-sp-3:  12px;
+  --numi-sp-4:  16px;
+  --numi-sp-5:  20px;
+  --numi-sp-6:  24px;
+  --numi-sp-8:  32px;
+  --numi-sp-10: 40px;
+  --numi-sp-12: 48px;
+  --numi-sp-16: 64px;
+
+  /* ── Border Radius ── */
+  --numi-radius-sm:  4px;
+  --numi-radius-md:  8px;
+  --numi-radius-lg:  10px;
+  --numi-radius-xl:  14px;
+  --numi-radius-2xl: 18px;
+
+  /* ── Shadows (flat-safe, no glow) ── */
+  --numi-shadow-xs:  0 1px 2px rgba(0,0,0,0.06);
+  --numi-shadow-sm:  0 2px 6px rgba(0,0,0,0.08);
+  --numi-shadow-md:  0 4px 14px rgba(0,0,0,0.12);
+
+  /* ── Transitions ── */
+  --numi-transition: 150ms ease;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   BASE RESET
+   ───────────────────────────────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 14px;
+}
+
+body {
+  font-family: var(--numi-font);
+  font-size: var(--numi-text-base);
+  font-weight: var(--numi-weight-normal);
+  line-height: var(--numi-leading-normal);
+  background: var(--numi-bg);
+  color: var(--numi-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* No decorative pseudo-elements, no background orbs */
+
+
+/* ─────────────────────────────────────────────────────────────────
+   LAYOUT
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-container {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 0 var(--numi-sp-6);
+}
+
+.numi-container--wide {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--numi-sp-6);
+}
+
+.numi-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--numi-sp-4); }
+.numi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--numi-sp-4); }
+.numi-grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--numi-sp-4); }
+
+@media (max-width: 640px) {
+  .numi-grid-2,
+  .numi-grid-3 { grid-template-columns: 1fr; }
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   HEADER
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-header {
+  display: flex;
+  align-items: center;
+  gap: var(--numi-sp-4);
+  padding: var(--numi-sp-8) 0 var(--numi-sp-6);
+  border-bottom: 1px solid var(--numi-border);
+}
+
+/* Logo mark - flat, no gradient */
+.numi-logo {
+  width: 36px;
+  height: 36px;
+  background: var(--numi-accent);
+  border-radius: var(--numi-radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.numi-logo-text h1 {
+  font-size: var(--numi-text-xl);
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-display);
+  letter-spacing: -0.02em;
+  color: var(--numi-text);
+  line-height: var(--numi-leading-tight);
+}
+
+.numi-logo-text p {
+  font-size: var(--numi-text-sm);
+  color: var(--numi-text-muted);
+  margin-top: 1px;
+}
+
+/* Status indicator - right side of header */
+.numi-status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--numi-sp-2);
+  font-size: var(--numi-text-sm);
+  color: var(--numi-text-muted);
+  font-family: var(--numi-font-mono);
+}
+
+.numi-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--numi-green);
+  flex-shrink: 0;
+}
+
+.numi-status-dot--online  { background: var(--numi-green); }
+.numi-status-dot--offline { background: var(--numi-red); }
+.numi-status-dot--warn    { background: var(--numi-yellow); }
+
+/* Back nav link */
+.numi-nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--numi-sp-2);
+  font-size: var(--numi-text-md);
+  color: var(--numi-text-muted);
+  text-decoration: none;
+  padding: 6px var(--numi-sp-3);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-md);
+  transition: color var(--numi-transition), border-color var(--numi-transition), background var(--numi-transition);
+}
+
+.numi-nav-back:hover {
+  color: var(--numi-text);
+  border-color: var(--numi-border-mid);
+  background: var(--numi-bg-raised);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   NAV TABS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-tabs {
+  display: flex;
+  gap: var(--numi-sp-1);
+  padding: var(--numi-sp-5) 0 0;
+}
+
+.numi-tab {
+  padding: 7px var(--numi-sp-5);
+  border-radius: var(--numi-radius-md);
+  font-size: var(--numi-text-base);
+  font-weight: var(--numi-weight-medium);
+  font-family: var(--numi-font);
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--numi-text-muted);
+  transition: color var(--numi-transition), background var(--numi-transition), border-color var(--numi-transition);
+}
+
+.numi-tab:hover {
+  color: var(--numi-text);
+  background: var(--numi-bg-raised);
+}
+
+.numi-tab.active {
+  background: var(--numi-bg-raised);
+  border-color: var(--numi-border-mid);
+  color: var(--numi-text);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   CARDS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-card {
+  background: var(--numi-bg-raised);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-xl);
+  padding: var(--numi-sp-6);
+  transition: border-color var(--numi-transition);
+}
+
+.numi-card:hover {
+  border-color: var(--numi-border-mid);
+}
+
+.numi-card--accent {
+  border-color: var(--numi-accent-border);
+  background: var(--numi-accent-subtle);
+}
+
+.numi-card--positive {
+  border-color: var(--numi-green-border);
+  background: var(--numi-green-dim);
+}
+
+.numi-card--warning {
+  border-color: var(--numi-yellow-border);
+  background: var(--numi-yellow-dim);
+}
+
+.numi-card--danger {
+  border-color: var(--numi-red-border);
+  background: var(--numi-red-dim);
+}
+
+.numi-card-label {
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-semibold);
+  color: var(--numi-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-bottom: var(--numi-sp-4);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   BUTTONS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--numi-sp-2);
+  padding: 9px var(--numi-sp-6);
+  border-radius: var(--numi-radius-lg);
+  font-size: var(--numi-text-base);
+  font-weight: var(--numi-weight-semibold);
+  font-family: var(--numi-font);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background var(--numi-transition), border-color var(--numi-transition), color var(--numi-transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Primary - flat near-black, no gradient */
+.numi-btn--primary {
+  background: var(--numi-accent);
+  color: #fff;
+  border-color: var(--numi-accent);
+}
+
+.numi-btn--primary:hover {
+  background: #000000;
+  border-color: #000000;
+}
+
+.numi-btn--primary:active {
+  background: #000000;
+  border-color: #000000;
+}
+
+/* Secondary */
+.numi-btn--secondary {
+  background: var(--numi-bg-raised);
+  border-color: var(--numi-border-mid);
+  color: var(--numi-text);
+}
+
+.numi-btn--secondary:hover {
+  background: var(--numi-bg-overlay);
+  border-color: var(--numi-border-strong);
+}
+
+/* Ghost */
+.numi-btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--numi-text-sub);
+}
+
+.numi-btn--ghost:hover {
+  background: var(--numi-bg-raised);
+  color: var(--numi-text);
+}
+
+.numi-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Small size variant */
+.numi-btn--sm {
+  padding: 5px var(--numi-sp-3);
+  font-size: var(--numi-text-sm);
+  border-radius: var(--numi-radius-md);
+}
+
+.numi-btn-row {
+  display: flex;
+  gap: var(--numi-sp-3);
+  flex-wrap: wrap;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   SPINNER (inside buttons)
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.25);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: numi-spin 0.65s linear infinite;
+  display: none;
+}
+
+.numi-btn--primary .numi-spinner { display: none; }
+
+.numi-loading .numi-spinner { display: block; }
+.numi-loading .numi-btn-label { display: none; }
+
+@keyframes numi-spin { to { transform: rotate(360deg); } }
+
+
+/* ─────────────────────────────────────────────────────────────────
+   FORM ELEMENTS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-label {
+  display: block;
+  font-size: var(--numi-text-md);
+  font-weight: var(--numi-weight-medium);
+  color: var(--numi-text-sub);
+  margin-bottom: var(--numi-sp-2);
+}
+
+.numi-label-hint {
+  color: var(--numi-text-muted);
+  font-weight: var(--numi-weight-normal);
+}
+
+.numi-input,
+.numi-textarea,
+.numi-select {
+  width: 100%;
+  background: var(--numi-bg-sunken);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-md);
+  padding: 9px 13px;
+  color: var(--numi-text);
+  font-size: var(--numi-text-base);
+  font-family: var(--numi-font);
+  line-height: var(--numi-leading-normal);
+  transition: border-color var(--numi-transition);
+  outline: none;
+  resize: vertical;
+}
+
+.numi-input:focus,
+.numi-textarea:focus,
+.numi-select:focus {
+  border-color: var(--numi-accent);
+  box-shadow: 0 0 0 3px rgba(0,0,0,0.08);
+}
+
+.numi-input::placeholder,
+.numi-textarea::placeholder {
+  color: var(--numi-text-muted);
+}
+
+.numi-select option { background: #ffffff; }
+
+/* Monospace input - for JSON, code, data */
+.numi-input--mono,
+.numi-textarea--mono {
+  font-family: var(--numi-font-mono);
+  font-size: var(--numi-text-sm);
+  line-height: 1.65;
+}
+
+.numi-field { margin-bottom: var(--numi-sp-4); }
+
+
+/* ─────────────────────────────────────────────────────────────────
+   BADGES & CHIPS
+   ───────────────────────────────────────────────────────────────── */
+
+/* Base badge */
+.numi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--numi-sp-1);
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: var(--numi-radius-sm);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.numi-badge--accent {
+  background: var(--numi-accent-dim);
+  color: var(--numi-accent-hi);
+  border-color: var(--numi-accent-border);
+}
+
+.numi-badge--positive {
+  background: var(--numi-green-dim);
+  color: var(--numi-green-hi);
+  border-color: var(--numi-green-border);
+}
+
+.numi-badge--warning {
+  background: var(--numi-yellow-dim);
+  color: var(--numi-yellow-hi);
+  border-color: var(--numi-yellow-border);
+}
+
+.numi-badge--danger {
+  background: var(--numi-red-dim);
+  color: var(--numi-red-hi);
+  border-color: var(--numi-red-border);
+}
+
+.numi-badge--neutral {
+  background: rgba(0,0,0,0.04);
+  color: var(--numi-text-sub);
+  border-color: var(--numi-border);
+}
+
+/* Tier priority badges */
+.numi-badge--p1 {
+  background: var(--numi-accent-dim);
+  color: var(--numi-accent-hi);
+  border-color: var(--numi-accent-border);
+}
+
+.numi-badge--p2 {
+  background: rgba(0,0,0,0.05);
+  color: #3a3a3a;
+  border-color: rgba(0,0,0,0.15);
+}
+
+.numi-badge--p3 {
+  background: rgba(100,116,139,0.12);
+  color: var(--numi-text-sub);
+  border-color: var(--numi-border-mid);
+}
+
+/* Chip - inline tag */
+.numi-chip {
+  display: inline-block;
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-medium);
+  padding: 2px 9px;
+  border-radius: 4px;
+  background: var(--numi-bg-overlay);
+  border: 1px solid var(--numi-border);
+  color: var(--numi-text-sub);
+}
+
+/* Example-strip shortcut buttons */
+.numi-example-strip {
+  display: flex;
+  gap: var(--numi-sp-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--numi-sp-4);
+}
+
+.numi-example-btn {
+  font-size: var(--numi-text-sm);
+  padding: 4px var(--numi-sp-3);
+  background: var(--numi-accent-subtle);
+  border: 1px solid var(--numi-accent-border);
+  border-radius: var(--numi-radius-md);
+  color: var(--numi-accent-hi);
+  cursor: pointer;
+  font-family: var(--numi-font);
+  transition: background var(--numi-transition), border-color var(--numi-transition);
+}
+
+.numi-example-btn:hover {
+  background: var(--numi-accent-dim);
+  border-color: var(--numi-accent);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   ALERTS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-alert {
+  padding: 11px var(--numi-sp-4);
+  border-radius: var(--numi-radius-md);
+  font-size: var(--numi-text-md);
+  margin-bottom: var(--numi-sp-4);
+  display: none;
+  border: 1px solid transparent;
+}
+
+.numi-alert.error {
+  background: var(--numi-red-dim);
+  border-color: var(--numi-red-border);
+  color: var(--numi-red-hi);
+  display: block;
+}
+
+.numi-alert.info {
+  background: var(--numi-accent-subtle);
+  border-color: var(--numi-accent-border);
+  color: var(--numi-accent-hi);
+  display: block;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - SCORE RING
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-score-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--numi-sp-6);
+  padding: var(--numi-sp-6);
+  background: var(--numi-accent-subtle);
+  border: 1px solid var(--numi-accent-border);
+  border-radius: var(--numi-radius-xl);
+  margin-bottom: var(--numi-sp-5);
+}
+
+.numi-score-ring {
+  flex-shrink: 0;
+  position: relative;
+  width: 88px;
+  height: 88px;
+}
+
+.numi-score-ring svg { transform: rotate(-90deg); }
+
+.numi-score-ring-inner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.numi-score-number {
+  font-size: 26px;
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-mono);
+  line-height: 1;
+  display: block;
+}
+
+.numi-score-unit {
+  font-size: var(--numi-text-2xs);
+  color: var(--numi-text-muted);
+  font-family: var(--numi-font-mono);
+  letter-spacing: 0.04em;
+}
+
+.numi-score-meta h2 {
+  font-size: var(--numi-text-2xl);
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-display);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--numi-sp-1);
+}
+
+.numi-score-meta .numi-score-channel {
+  font-size: var(--numi-text-sm);
+  color: var(--numi-text-muted);
+  font-family: var(--numi-font-mono);
+  margin-top: var(--numi-sp-2);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - DIMENSION BARS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-dim-card {
+  background: var(--numi-bg-overlay);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-lg);
+  padding: var(--numi-sp-4);
+}
+
+.numi-dim-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--numi-sp-3);
+}
+
+.numi-dim-name {
+  font-size: var(--numi-text-sm);
+  font-weight: var(--numi-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--numi-text-muted);
+}
+
+.numi-dim-score {
+  font-size: var(--numi-text-lg);
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-mono);
+}
+
+/* Score color utility classes (set dynamically via JS) */
+.numi-color-high    { color: var(--numi-green); }
+.numi-color-mid     { color: var(--numi-blue-hi); }
+.numi-color-low     { color: var(--numi-yellow); }
+.numi-color-verylow { color: var(--numi-red); }
+
+.numi-bar-track {
+  height: 4px;
+  background: var(--numi-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.numi-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.9s cubic-bezier(0.4,0,0.2,1);
+  /* Color set dynamically via style attribute */
+}
+
+.numi-dim-explanation {
+  font-size: var(--numi-text-sm);
+  color: var(--numi-text-sub);
+  margin-top: var(--numi-sp-2);
+  line-height: var(--numi-leading-relaxed);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - INSIGHT LISTS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-insight-label {
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--numi-sp-3);
+}
+
+.numi-insight-label--strengths  { color: var(--numi-green); }
+.numi-insight-label--improvements { color: var(--numi-yellow); }
+
+.numi-insight-list {
+  list-style: none;
+}
+
+.numi-insight-list li {
+  font-size: var(--numi-text-md);
+  color: var(--numi-text-sub);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--numi-border);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--numi-sp-2);
+  line-height: var(--numi-leading-snug);
+}
+
+.numi-insight-list li:last-child { border-bottom: none; }
+
+.numi-insight-list li::before {
+  content: '';
+  flex-shrink: 0;
+  margin-top: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.numi-insight-list--strengths li::before   { background: var(--numi-green); }
+.numi-insight-list--improvements li::before { background: var(--numi-yellow); }
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - EXPLANATION BOX
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-explanation {
+  background: var(--numi-bg-overlay);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-lg);
+  padding: var(--numi-sp-4);
+  font-size: var(--numi-text-base);
+  color: var(--numi-text-sub);
+  line-height: var(--numi-leading-relaxed);
+  margin-bottom: var(--numi-sp-4);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - STAT BLOCKS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-stat-block {
+  text-align: center;
+}
+
+.numi-stat-value {
+  display: block;
+  font-size: 26px;
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-mono);
+  color: var(--numi-accent-hi);
+  line-height: var(--numi-leading-tight);
+}
+
+.numi-stat-label {
+  display: block;
+  font-size: var(--numi-text-xs);
+  color: var(--numi-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-top: var(--numi-sp-1);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - SECTION HEADERS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-section { margin-bottom: var(--numi-sp-10); }
+
+.numi-section-title {
+  font-size: var(--numi-text-xl);
+  font-weight: var(--numi-weight-semibold);
+  font-family: var(--numi-font-display);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--numi-sp-1);
+}
+
+.numi-section-sub {
+  font-size: var(--numi-text-md);
+  color: var(--numi-text-muted);
+  margin-bottom: var(--numi-sp-5);
+}
+
+.numi-page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-semibold);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--numi-accent-hi);
+  background: var(--numi-accent-subtle);
+  border: 1px solid var(--numi-accent-border);
+  padding: 3px 10px;
+  border-radius: var(--numi-radius-md);
+  margin-bottom: var(--numi-sp-3);
+}
+
+.numi-page-title {
+  font-size: var(--numi-text-3xl);
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-display);
+  letter-spacing: -0.02em;
+  line-height: var(--numi-leading-tight);
+  margin-bottom: var(--numi-sp-2);
+}
+
+.numi-page-desc {
+  font-size: var(--numi-text-lg);
+  color: var(--numi-text-muted);
+  max-width: 560px;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - TABLE ROWS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-table {
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-xl);
+  overflow: hidden;
+}
+
+.numi-table-row {
+  display: grid;
+  padding: var(--numi-sp-3) var(--numi-sp-5);
+  align-items: center;
+  gap: var(--numi-sp-4);
+  border-bottom: 1px solid var(--numi-border);
+  transition: background var(--numi-transition);
+}
+
+.numi-table-row:last-child { border-bottom: none; }
+
+.numi-table-row:hover { background: var(--numi-bg-raised); }
+
+/* Comparison table rows */
+.numi-comp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--numi-border);
+  font-size: var(--numi-text-md);
+}
+
+.numi-comp-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.numi-comp-row-label { color: var(--numi-text-muted); }
+.numi-comp-row-val { font-weight: var(--numi-weight-semibold); }
+
+.numi-val--good    { color: var(--numi-green); }
+.numi-val--bad     { color: var(--numi-red-hi); }
+.numi-val--neutral { color: var(--numi-yellow); }
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - HERO CARD
+   ───────────────────────────────────────────────────────────────── */
+
+/* Flat accent surface - no gradient */
+.numi-hero-card {
+  background: var(--numi-accent-subtle);
+  border: 1px solid var(--numi-accent-border);
+  border-radius: var(--numi-radius-xl);
+  padding: var(--numi-sp-8);
+  margin-bottom: var(--numi-sp-8);
+}
+
+.numi-hero-card h3 {
+  font-size: var(--numi-text-2xl);
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-display);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--numi-sp-2);
+}
+
+.numi-hero-subtitle {
+  color: var(--numi-text-muted);
+  font-size: var(--numi-text-base);
+  margin-bottom: var(--numi-sp-5);
+}
+
+.numi-hero-stats {
+  display: flex;
+  gap: var(--numi-sp-6);
+  flex-wrap: wrap;
+}
+
+
+/* TAM / highlight banner - flat signal surface */
+.numi-highlight-banner {
+  background: var(--numi-green-dim);
+  border: 1px solid var(--numi-green-border);
+  border-radius: var(--numi-radius-xl);
+  padding: var(--numi-sp-5) var(--numi-sp-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--numi-sp-4);
+  margin-bottom: var(--numi-sp-8);
+}
+
+.numi-highlight-banner .numi-hl-label {
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--numi-green-hi);
+  margin-bottom: var(--numi-sp-1);
+}
+
+.numi-highlight-banner .numi-hl-value {
+  font-size: 24px;
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-mono);
+  color: var(--numi-text);
+}
+
+.numi-highlight-banner .numi-hl-desc {
+  font-size: var(--numi-text-md);
+  color: var(--numi-text-muted);
+  margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+  .numi-highlight-banner { flex-direction: column; }
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - SEVERITY / PAIN BARS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-pain-item {
+  background: var(--numi-bg-raised);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-xl);
+  padding: var(--numi-sp-5);
+  margin-bottom: var(--numi-sp-3);
+}
+
+.numi-pain-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--numi-sp-3);
+}
+
+.numi-pain-title {
+  font-size: var(--numi-text-base);
+  font-weight: var(--numi-weight-semibold);
+}
+
+.numi-pain-detail {
+  font-size: var(--numi-text-md);
+  color: var(--numi-text-muted);
+  margin-top: var(--numi-sp-2);
+  line-height: var(--numi-leading-relaxed);
+}
+
+/* Bar fill uses solid color, no gradient */
+.numi-pain-bar--critical .numi-bar-fill { background: var(--numi-red); }
+.numi-pain-bar--high     .numi-bar-fill { background: var(--numi-yellow); }
+.numi-pain-bar--medium   .numi-bar-fill { background: var(--numi-blue); }
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - STEP PROCESS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-step {
+  display: flex;
+  gap: var(--numi-sp-4);
+  align-items: flex-start;
+}
+
+.numi-step-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.numi-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--numi-bg-raised);
+  border: 1px solid var(--numi-border-mid);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-semibold);
+  font-family: var(--numi-font-mono);
+  color: var(--numi-text-muted);
+  flex-shrink: 0;
+}
+
+.numi-step-num--danger {
+  border-color: var(--numi-red-border);
+  color: var(--numi-red-hi);
+}
+
+.numi-step-line {
+  width: 1px;
+  flex: 1;
+  min-height: 20px;
+  background: var(--numi-border);
+  margin: 3px 0;
+}
+
+.numi-step-content {
+  padding: 3px 0 var(--numi-sp-5);
+}
+
+.numi-step-label {
+  font-size: var(--numi-text-base);
+  font-weight: var(--numi-weight-medium);
+}
+
+.numi-step-sub {
+  font-size: var(--numi-text-sm);
+  color: var(--numi-text-muted);
+  margin-top: 2px;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - API REFERENCE
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-api-list {
+  display: grid;
+  gap: var(--numi-sp-2);
+  font-family: var(--numi-font-mono);
+  font-size: var(--numi-text-sm);
+}
+
+.numi-api-row {
+  display: flex;
+  align-items: center;
+  gap: var(--numi-sp-3);
+}
+
+.numi-method { font-weight: var(--numi-weight-bold); }
+.numi-method--get  { color: var(--numi-green); }
+.numi-method--post { color: var(--numi-yellow); }
+
+.numi-api-path  { color: var(--numi-accent-hi); }
+.numi-api-desc  { color: var(--numi-text-muted); }
+
+
+/* ─────────────────────────────────────────────────────────────────
+   DATA DISPLAY - DIMENSION WEIGHT LABELS
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-dim-weight-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--numi-accent-dim);
+  border: 1px solid var(--numi-accent-border);
+  border-radius: var(--numi-radius-md);
+  padding: 7px 11px;
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-bold);
+  font-family: var(--numi-font-mono);
+  color: var(--numi-accent-hi);
+  flex-shrink: 0;
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   PERSONA DISPLAY
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-persona-section {
+  background: var(--numi-bg-overlay);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-lg);
+  padding: var(--numi-sp-3) var(--numi-sp-4);
+}
+
+.numi-persona-section-title {
+  font-size: var(--numi-text-xs);
+  font-weight: var(--numi-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--numi-accent-hi);
+  margin-bottom: var(--numi-sp-3);
+}
+
+.numi-persona-attr {
+  font-size: var(--numi-text-sm);
+  color: var(--numi-text-muted);
+  margin-bottom: var(--numi-sp-1);
+}
+
+.numi-persona-attr span {
+  color: var(--numi-text);
+  font-weight: var(--numi-weight-medium);
+}
+
+.numi-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--numi-sp-1);
+}
+
+
+/* ─────────────────────────────────────────────────────────────────
+   MISC UTILITIES
+   ───────────────────────────────────────────────────────────────── */
+
+.numi-divider {
+  border: none;
+  border-top: 1px solid var(--numi-border);
+  margin: var(--numi-sp-10) 0;
+}
+
+.numi-footer {
+  padding: var(--numi-sp-6) 0;
+  border-top: 1px solid var(--numi-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--numi-text-md);
+  color: var(--numi-text-muted);
+  font-family: var(--numi-font-mono);
+}
+
+/* Animation - data-safe fade in */
+.numi-fade-in {
+  animation: numi-fadeIn 0.35s ease forwards;
+}
+
+@keyframes numi-fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Tech category block */
+.numi-tech-category {
+  background: var(--numi-bg-raised);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-lg);
+  padding: var(--numi-sp-3) var(--numi-sp-4);
+}
+
+.numi-tech-label {
+  font-size: var(--numi-text-2xs);
+  font-weight: var(--numi-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--numi-accent-hi);
+  margin-bottom: var(--numi-sp-2);
+}
+
+.numi-tech-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.numi-tech-tool {
+  font-size: var(--numi-text-sm);
+  color: var(--numi-text-muted);
+}
+
+/* Trigger grid item */
+.numi-trigger-item {
+  background: var(--numi-bg-raised);
+  border: 1px solid var(--numi-border);
+  border-radius: var(--numi-radius-lg);
+  padding: 12px var(--numi-sp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--numi-sp-3);
+  font-size: var(--numi-text-md);
+  font-weight: var(--numi-weight-medium);
+  transition: border-color var(--numi-transition), background var(--numi-transition);
+}
+
+.numi-trigger-item:hover {
+  background: var(--numi-bg-overlay);
+  border-color: var(--numi-border-mid);
+}

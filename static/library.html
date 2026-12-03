@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - ICP Library</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 32px 0 24px; border-bottom: 1px solid var(--numi-border); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .nav-links { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; padding: 20px 0 16px; }
+  .filter-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--numi-border); background: var(--numi-bg-raised); color: var(--numi-text-sub); font-size: 12px; cursor: pointer; transition: all 0.15s; }
+  .filter-btn:hover { border-color: var(--numi-accent-border); color: var(--numi-accent); }
+  .filter-btn.active { background: var(--numi-accent-dim); border-color: var(--numi-accent-border); color: var(--numi-accent-hi); font-weight: 600; }
+
+  .icp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .icp-card { border: 1px solid var(--numi-border); border-radius: 10px; padding: 18px; background: var(--numi-bg-raised); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+  .icp-card:hover { border-color: var(--numi-accent-border); box-shadow: 0 2px 10px rgba(79,84,200,0.08); }
+  .icp-card.selected { border-color: var(--numi-accent); box-shadow: 0 0 0 2px var(--numi-accent-dim); }
+
+  .icp-card-name { font-weight: 600; font-size: 14px; color: var(--numi-text); margin-bottom: 4px; }
+  .icp-card-desc { font-size: 12px; color: var(--numi-text-sub); margin-bottom: 10px; line-height: 1.5; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 10px; padding: 1px 7px; border-radius: 3px; background: var(--numi-bg-overlay); color: var(--numi-text-muted); border: 1px solid var(--numi-border); }
+  .tag.preset { background: var(--numi-accent-subtle); color: var(--numi-accent-hi); border-color: var(--numi-accent-border); }
+  .tag.custom { background: var(--numi-green-dim); color: var(--numi-green-hi); border-color: var(--numi-green-border); }
+
+  .detail-panel { display: none; margin-top: 24px; }
+  .detail-panel.open { display: block; }
+
+  .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  @media (max-width: 600px) { .dim-grid { grid-template-columns: 1fr; } }
+
+  .action-strip { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  .export-panel { display: none; margin-top: 14px; }
+  .export-panel.open { display: block; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="numi-logo">⚡</div>
+    <div class="numi-logo-text">
+      <h1>Numi</h1>
+      <p>ICP Library</p>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="numi-btn numi-btn--ghost numi-btn--sm">Score Copy</a>
+      <a href="/funnel" class="numi-btn numi-btn--ghost numi-btn--sm">Funnel Simulator</a>
+      <a href="/campaign" class="numi-btn numi-btn--ghost numi-btn--sm">Campaign</a>
+    </div>
+  </header>
+
+  <div style="padding: 28px 0;">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:4px;">
+      <h2 style="margin:0;font-size:18px;">ICP Personas</h2>
+      <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="showSaveModal()">+ Save ICP</button>
+    </div>
+    <p style="font-size:13px;color:var(--numi-text-muted);margin:0 0 0">
+      Pre-built personas for common verticals. Click any card to inspect and export.
+    </p>
+
+    <div class="filters" id="filterRow">
+      <button class="filter-btn active" onclick="setFilter(null, this)">All</button>
+      <button class="filter-btn" onclick="setFilter('saas', this)">SaaS</button>
+      <button class="filter-btn" onclick="setFilter('ecommerce', this)">E-Commerce</button>
+      <button class="filter-btn" onclick="setFilter('b2b_enterprise', this)">B2B Enterprise</button>
+      <button class="filter-btn" onclick="setFilter('developer_tools', this)">Developer Tools</button>
+      <button class="filter-btn" onclick="setFilter('custom', this)">Custom</button>
+    </div>
+
+    <div class="icp-grid" id="icpGrid">
+      <div style="color:var(--numi-text-muted);font-size:13px;">Loading…</div>
+    </div>
+
+    <!-- Detail panel -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="numi-card" style="margin-top:16px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+          <div>
+            <p class="numi-card-label" id="detailVertical"></p>
+            <h3 id="detailName" style="margin:0 0 6px;font-size:17px;"></h3>
+            <p id="detailDesc" style="font-size:13px;color:var(--numi-text-sub);margin:0"></p>
+          </div>
+          <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="closeDetail()">✕ Close</button>
+        </div>
+
+        <div class="dim-grid">
+          <div>
+            <p class="numi-card-label" style="margin-bottom:6px">Psychographic</p>
+            <div id="detailPsycho" style="font-size:12px;color:var(--numi-text-sub)"></div>
+          </div>
+          <div>
+            <p class="numi-card-label" style="margin-bottom:6px">Environmental</p>
+            <div id="detailEnv" style="font-size:12px;color:var(--numi-text-sub)"></div>
+          </div>
+          <div>
+            <p class="numi-card-label" style="margin-bottom:6px">Historical</p>
+            <div id="detailHist" style="font-size:12px;color:var(--numi-text-sub)"></div>
+          </div>
+          <div>
+            <p class="numi-card-label" style="margin-bottom:6px">Semantic</p>
+            <div id="detailSem" style="font-size:12px;color:var(--numi-text-sub)"></div>
+          </div>
+        </div>
+
+        <div class="action-strip">
+          <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="useInScorer()">Use in Scorer →</button>
+          <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="useInFunnel()">Use in Funnel Simulator →</button>
+          <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="toggleExport()">Export Integrations ↓</button>
+          <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="copyJSON()">Copy JSON</button>
+        </div>
+
+        <div class="export-panel" id="exportPanel">
+          <p class="numi-card-label" style="margin-bottom:8px">Integration Exports</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="downloadExport('hubspot')">HubSpot Properties</button>
+            <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="downloadExport('outreach')">Outreach Fields</button>
+            <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="downloadExport('apollo')">Apollo Persona</button>
+          </div>
+          <div id="exportPreview" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save modal backdrop -->
+    <div id="saveModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;display:flex;align-items:center;justify-content:center;">
+      <div style="background:var(--numi-bg-raised);border-radius:12px;padding:24px;width:560px;max-width:95vw;max-height:90vh;overflow:auto;">
+        <h3 style="margin:0 0 16px;font-size:16px;">Save ICP to Library</h3>
+        <div class="field">
+          <label class="numi-label">Vertical</label>
+          <select id="saveVertical" class="numi-select">
+            <option value="custom">Custom</option>
+            <option value="saas">SaaS</option>
+            <option value="ecommerce">E-Commerce</option>
+            <option value="b2b_enterprise">B2B Enterprise</option>
+            <option value="developer_tools">Developer Tools</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="numi-label">Tags <span class="numi-label-hint">(comma-separated)</span></label>
+          <input id="saveTags" class="numi-input" placeholder="e.g. saas, founder, outbound" />
+        </div>
+        <div class="field">
+          <label class="numi-label">ICP JSON</label>
+          <textarea id="saveICPJSON" class="numi-textarea numi-textarea--mono" rows="10" placeholder='{"name":"…","psychographic":{…},"environmental":{…},"historical":{…},"semantic":{…}}'></textarea>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="saveICP()">Save to Library</button>
+          <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="hideSaveModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let allICPs = [];
+let selectedICP = null;
+let currentFilter = null;
+
+async function loadLibrary(vertical) {
+  const url = vertical ? `/library/icps?vertical=${vertical}` : '/library/icps';
+  const r = await fetch(url);
+  if (!r.ok) return;
+  const data = await r.json();
+  allICPs = data.icps || [];
+  renderGrid(allICPs);
+}
+
+function renderGrid(icps) {
+  const grid = document.getElementById('icpGrid');
+  if (!icps.length) {
+    grid.innerHTML = '<div style="color:var(--numi-text-muted);font-size:13px;">No ICPs found.</div>';
+    return;
+  }
+  grid.innerHTML = icps.map(icp => `
+    <div class="icp-card${selectedICP?.id === icp.id ? ' selected' : ''}" onclick="selectICP('${escAttr(icp.id)}')">
+      <div class="icp-card-name">${escHtml(icp.profile.name)}</div>
+      <div class="icp-card-desc">${escHtml((icp.profile.description || '').slice(0, 130))}${(icp.profile.description||'').length > 130 ? '…' : ''}</div>
+      <div class="tag-row">
+        ${icp.is_preset ? '<span class="tag preset">preset</span>' : '<span class="tag custom">custom</span>'}
+        <span class="tag">${icp.vertical}</span>
+        ${(icp.tags||[]).slice(0,3).map(t=>`<span class="tag">${escHtml(t)}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s) { return (s||'').replace(/"/g,'&quot;'); }
+
+function setFilter(vertical, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = vertical;
+  loadLibrary(vertical);
+  closeDetail();
+}
+
+function selectICP(id) {
+  const icp = allICPs.find(i => i.id === id);
+  if (!icp) return;
+  selectedICP = icp;
+  renderGrid(allICPs);
+  openDetail(icp);
+}
+
+function openDetail(icp) {
+  const p = icp.profile;
+  document.getElementById('detailName').textContent = p.name;
+  document.getElementById('detailDesc').textContent = p.description || '';
+  document.getElementById('detailVertical').textContent = icp.vertical.replace(/_/g,' ').toUpperCase();
+
+  const psych = p.psychographic;
+  document.getElementById('detailPsycho').innerHTML = `
+    <p><strong>Ambitions:</strong> ${(psych.primary_ambitions||[]).join(' · ')}</p>
+    <p><strong>Fears:</strong> ${(psych.core_fears||[]).join(' · ')}</p>
+    <p><strong>Pain points:</strong> ${(psych.pain_points||[]).join(' · ')}</p>
+  `;
+  const env = p.environmental;
+  document.getElementById('detailEnv').innerHTML = `
+    <p><strong>Role:</strong> ${env.role||'-'} · ${env.industry||'-'}</p>
+    <p><strong>Team size:</strong> ${env.team_size||'-'}</p>
+    <p><strong>Stage:</strong> ${env.decision_cycle} · Load: ${env.load_level}</p>
+    <p><strong>Pressures:</strong> ${(env.current_pressures||[]).join(' · ')}</p>
+  `;
+  const hist = p.historical;
+  document.getElementById('detailHist').innerHTML = `
+    <p><strong>Solution awareness:</strong> ${hist.solution_awareness}</p>
+    <p><strong>Message fatigue:</strong> ${hist.message_fatigue_level}</p>
+    <p><strong>Trust anchors:</strong> ${(hist.trust_anchors||[]).join(' · ')}</p>
+    <p><strong>Past failures:</strong> ${(hist.past_failures||[]).join(' · ')}</p>
+  `;
+  const sem = p.semantic;
+  document.getElementById('detailSem').innerHTML = `
+    <p><strong>Vocab:</strong> ${(sem.tribal_vocabulary||[]).join(', ')}</p>
+    <p><strong>Avoid:</strong> ${(sem.jargon_to_avoid||[]).join(', ')}</p>
+    <p><strong>Style:</strong> ${sem.preferred_communication_style}</p>
+  `;
+
+  document.getElementById('exportPanel').classList.remove('open');
+  document.getElementById('exportPreview').innerHTML = '';
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('detailPanel').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function closeDetail() {
+  selectedICP = null;
+  document.getElementById('detailPanel').classList.remove('open');
+  renderGrid(allICPs);
+}
+
+function useInScorer() {
+  if (!selectedICP) return;
+  const json = JSON.stringify(selectedICP.profile, null, 2);
+  localStorage.setItem('numi_icp_json', json);
+  window.location.href = '/';
+}
+
+function useInFunnel() {
+  if (!selectedICP) return;
+  const json = JSON.stringify(selectedICP.profile, null, 2);
+  localStorage.setItem('numi_icp_json', json);
+  window.location.href = '/funnel';
+}
+
+function copyJSON() {
+  if (!selectedICP) return;
+  navigator.clipboard.writeText(JSON.stringify(selectedICP.profile, null, 2))
+    .then(() => alert('ICP JSON copied to clipboard'));
+}
+
+function toggleExport() {
+  document.getElementById('exportPanel').classList.toggle('open');
+}
+
+async function downloadExport(format) {
+  if (!selectedICP) return;
+  const preview = document.getElementById('exportPreview');
+  preview.innerHTML = '<span style="color:var(--numi-text-muted);font-size:12px">Loading…</span>';
+  try {
+    const r = await fetch(`/export/${selectedICP.id}/${format}`);
+    if (!r.ok) throw new Error(await r.text());
+    const data = await r.json();
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `numi-icp-${selectedICP.id}-${format}.json`; a.click();
+    preview.innerHTML = `<span style="color:var(--numi-green-hi);font-size:12px">✓ ${format} export downloaded</span>`;
+  } catch(e) {
+    preview.innerHTML = `<span style="color:var(--numi-red);font-size:12px">Error: ${escHtml(e.message)}</span>`;
+  }
+}
+
+function showSaveModal() {
+  document.getElementById('saveModal').classList.remove('hidden');
+  document.getElementById('saveModal').style.display = 'flex';
+}
+function hideSaveModal() {
+  document.getElementById('saveModal').style.display = 'none';
+  document.getElementById('saveModal').classList.add('hidden');
+}
+
+async function saveICP() {
+  const jsonRaw = document.getElementById('saveICPJSON').value.trim();
+  if (!jsonRaw) { alert('Paste an ICP JSON first.'); return; }
+  let profile;
+  try { profile = JSON.parse(jsonRaw); } catch(e) { alert('Invalid JSON: ' + e.message); return; }
+  const vertical = document.getElementById('saveVertical').value;
+  const tags = document.getElementById('saveTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  try {
+    const r = await fetch('/library/icps', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({profile, vertical, tags}),
+    });
+    if (!r.ok) throw new Error((await r.json()).detail);
+    hideSaveModal();
+    loadLibrary(currentFilter);
+  } catch(e) {
+    alert('Save failed: ' + e.message);
+  }
+}
+
+// Load ICP from localStorage if coming from scorer/funnel redirect
+window.addEventListener('DOMContentLoaded', () => {
+  loadLibrary(null);
+});
+
+// Allow scorer/funnel to load ICP from library via localStorage
+window.addEventListener('storage', () => {
+  const saved = localStorage.getItem('numi_icp_json');
+  if (saved) {
+    document.getElementById('funnelICP') && (document.getElementById('funnelICP').value = saved);
+  }
+});
+</script>
+</body>
+</html>

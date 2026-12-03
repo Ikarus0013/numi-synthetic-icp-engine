@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - Investor Pitch v2</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ── Warm pitch deck overrides ── */
+  :root {
+    --numi-bg:            #fafaf8;
+    --numi-bg-raised:     #ffffff;
+    --numi-bg-overlay:    #f2ede6;
+    --numi-border:        #e6e0d6;
+    --numi-border-mid:    #d0c9bc;
+    --numi-accent:        #a0622a;
+    --numi-accent-hi:     #7a4a1e;
+    --numi-accent-dim:    #f2e8de;
+    --numi-accent-subtle: #faf5ef;
+    --numi-accent-border: #d4a070;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--numi-font);
+    background: var(--numi-bg);
+    color: var(--numi-text);
+    overflow: hidden;
+  }
+
+  #deck { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 56px 80px 80px;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    background: var(--numi-bg);
+    overflow: hidden;
+  }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .slide.exit-left { opacity: 0; transform: translateX(-60px); pointer-events: none; }
+
+  .slide-label {
+    font-family: var(--numi-font-mono);
+    font-size: var(--numi-text-xs);
+    color: var(--numi-text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .slide-label::before { content: ''; display: inline-block; width: 20px; height: 1px; background: var(--numi-border-mid); }
+
+  #nav {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: 100px;
+    padding: 7px 16px;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  #dots { display: flex; flex-direction: row; align-items: center; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--numi-border-mid); cursor: pointer; transition: background 0.2s, transform 0.2s; }
+  .dot.active { background: var(--numi-accent); transform: scale(1.4); }
+  .nav-btn { background: none; border: none; cursor: pointer; color: var(--numi-text-muted); font-size: 14px; padding: 2px 8px; border-radius: 6px; transition: color 0.15s; font-family: var(--numi-font-mono); }
+  .nav-btn:hover { color: var(--numi-accent); }
+  #slide-counter { font-family: var(--numi-font-mono); font-size: var(--numi-text-xs); color: var(--numi-text-muted); min-width: 36px; text-align: center; }
+
+  /* Typography */
+  .deck-title { font-size: 52px; font-weight: 700; line-height: 1.1; color: var(--numi-text); letter-spacing: -0.02em; }
+  .deck-title .accent { color: var(--numi-accent); }
+  .deck-h2 { font-size: 36px; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; color: var(--numi-text); }
+  .deck-h3 { font-size: 20px; font-weight: 600; color: var(--numi-text); margin-bottom: 8px; }
+  .deck-sub { font-size: 18px; color: var(--numi-text-sub); font-weight: 400; line-height: 1.4; }
+  .deck-body { font-size: var(--numi-text-lg); color: var(--numi-text-sub); line-height: 1.65; }
+
+  .stat-large { font-family: var(--numi-font-mono); font-size: 46px; font-weight: 700; color: var(--numi-accent); line-height: 1; }
+  .stat-label { font-size: 14px; color: var(--numi-text-muted); margin-top: 6px; font-weight: 500; line-height: 1.4; }
+
+  /* Layouts */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; flex: 1; align-items: start; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; flex: 1; align-items: start; }
+  .stat-row { display: flex; gap: 48px; margin-top: 36px; }
+
+  /* Cards */
+  .p-card { background: var(--numi-bg-raised); border: 1px solid var(--numi-border); border-radius: 10px; padding: 22px; box-shadow: 0 1px 6px rgba(100, 60, 20, 0.06); }
+  .p-card.accent-border { border-color: var(--numi-accent-border); background: var(--numi-accent-subtle); }
+  .p-card.green-border  { border-color: var(--numi-green-border);  background: var(--numi-green-dim); }
+
+  /* Lists */
+  .deck-list { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .deck-list li { display: flex; gap: 10px; font-size: var(--numi-text-base); color: var(--numi-text-sub); line-height: 1.4; }
+  .deck-list li::before { content: '-'; color: var(--numi-accent); font-family: var(--numi-font-mono); flex-shrink: 0; margin-top: 1px; }
+
+  /* Step flow */
+  .step-flow { display: flex; align-items: stretch; gap: 0; flex: 1; min-height: 210px; max-height: 240px; }
+  .step-box { flex: 1; background: var(--numi-bg-raised); border: 1px solid var(--numi-border); border-radius: 10px; padding: 20px 16px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .step-box.highlight { background: var(--numi-accent-subtle); border-color: var(--numi-accent-border); }
+  .step-box.danger { background: var(--numi-red-dim); border-color: var(--numi-red-border); }
+  .step-box.success { background: var(--numi-green-dim); border-color: var(--numi-green-border); }
+  .step-num { font-family: var(--numi-font-mono); font-size: 10px; color: var(--numi-text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .step-title { font-size: 15px; font-weight: 600; color: var(--numi-text); margin-bottom: 4px; }
+  .step-desc { font-size: 13px; color: var(--numi-text-muted); line-height: 1.4; }
+  .step-arrow { font-size: 16px; color: var(--numi-border-mid); padding: 0 6px; flex-shrink: 0; display: flex; align-items: center; }
+
+  /* Comparison table */
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 13px; flex: 1; }
+  .comp-table th { font-family: var(--numi-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--numi-text-muted); border-bottom: 1px solid var(--numi-border); padding: 7px 14px; text-align: left; font-weight: 500; }
+  .comp-table td { padding: 10px 14px; border-bottom: 1px solid var(--numi-border); color: var(--numi-text-sub); vertical-align: middle; }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table .row-numi td { background: var(--numi-accent-subtle); color: var(--numi-text); font-weight: 500; }
+  .comp-table .row-numi td:first-child { color: var(--numi-accent); font-weight: 600; }
+  .tag-yes  { background: var(--numi-green-dim);   color: var(--numi-green-hi);  padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .tag-no   { background: var(--numi-red-dim);     color: var(--numi-red-hi);    padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .tag-mid  { background: var(--numi-yellow-dim);  color: var(--numi-yellow-hi); padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+  /* Moat */
+  .moat-item { display: flex; gap: 20px; align-items: flex-start; background: var(--numi-bg-raised); border: 1px solid var(--numi-border); border-left: 3px solid var(--numi-accent); border-radius: 0 8px 8px 0; padding: 16px 18px; }
+  .moat-phase { font-family: var(--numi-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--numi-accent); font-weight: 600; margin-bottom: 3px; }
+  .moat-title { font-size: var(--numi-text-base); font-weight: 600; color: var(--numi-text); margin-bottom: 3px; }
+  .moat-desc  { font-size: 14px; color: var(--numi-text-muted); line-height: 1.45; }
+  .moat-milestone { font-family: var(--numi-font-mono); font-size: 10px; color: var(--numi-accent-border); margin-top: 4px; }
+
+  /* Risks */
+  .risk-item { display: flex; gap: 14px; align-items: flex-start; }
+  .risk-badge { font-family: var(--numi-font-mono); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 4px; min-width: 58px; text-align: center; flex-shrink: 0; margin-top: 2px; }
+  .risk-high   { background: var(--numi-red-dim);    color: var(--numi-red-hi); }
+  .risk-medium { background: var(--numi-yellow-dim); color: var(--numi-yellow-hi); }
+  .risk-content strong { font-size: var(--numi-text-base); color: var(--numi-text); font-weight: 600; display: block; margin-bottom: 2px; }
+  .risk-content span   { font-size: 14px;   color: var(--numi-text-muted); line-height: 1.45; }
+  .risk-fix { font-size: 11px; color: var(--numi-accent-hi); margin-top: 3px; display: block; font-weight: 500; }
+
+  /* ICP cards */
+  .icp-card { background: var(--numi-bg-raised); border: 1px solid var(--numi-border); border-radius: 10px; padding: 24px; box-shadow: 0 1px 6px rgba(100, 60, 20, 0.06); }
+  .icp-card-label { font-family: var(--numi-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--numi-accent); margin-bottom: 10px; font-weight: 600; }
+  .icp-card-title { font-size: var(--numi-text-xl); font-weight: 700; color: var(--numi-text); margin-bottom: 3px; }
+  .icp-card-sub { font-size: var(--numi-text-sm); color: var(--numi-text-muted); margin-bottom: 14px; }
+  .icp-meta { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .icp-meta-row { display: flex; justify-content: space-between; font-size: var(--numi-text-sm); padding-bottom: 6px; border-bottom: 1px solid var(--numi-border); }
+  .icp-meta-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .icp-meta-key   { color: var(--numi-text-muted); }
+  .icp-meta-value { color: var(--numi-text); font-weight: 500; font-family: var(--numi-font-mono); font-size: 11px; }
+
+  /* Cover */
+  .numi-wordmark { font-family: var(--numi-font-mono); font-size: 26px; font-weight: 700; color: var(--numi-accent); letter-spacing: 0.05em; display: flex; align-items: center; gap: 10px; }
+  .numi-wordmark::before { content: '⚡'; font-size: 17px; }
+
+  /* TAM tier */
+  .tam-tier { background: var(--numi-bg-raised); border: 1px solid var(--numi-border); border-radius: 8px; padding: 16px 20px; }
+  .tam-tier-label { font-family: var(--numi-font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; margin-bottom: 4px; }
+  .tam-tier-value { font-family: var(--numi-font-mono); font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .tam-tier-desc  { font-size: var(--numi-text-sm); color: var(--numi-text-muted); line-height: 1.4; }
+  .tam-som   { border-left: 3px solid var(--numi-accent); }
+  .tam-sam   { border-left: 3px solid var(--numi-blue); }
+  .tam-total { border-left: 3px solid var(--numi-green); }
+  .tam-som .tam-tier-label   { color: var(--numi-accent); }
+  .tam-sam .tam-tier-label   { color: var(--numi-blue); }
+  .tam-total .tam-tier-label { color: var(--numi-green); }
+  .tam-som .tam-tier-value   { color: var(--numi-accent); }
+  .tam-sam .tam-tier-value   { color: var(--numi-blue); }
+  .tam-total .tam-tier-value { color: var(--numi-green); }
+
+  /* Ask */
+  .ask-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; align-items: start; }
+  .ask-item { padding: 18px 20px; background: var(--numi-bg-raised); border: 1px solid var(--numi-border); border-radius: 10px; }
+  .ask-item-title { font-weight: 600; font-size: var(--numi-text-base); color: var(--numi-text); margin-bottom: 5px; }
+  .ask-item-body  { font-size: 14px; color: var(--numi-text-muted); line-height: 1.5; }
+
+  /* Why Now badge */
+  .why-now-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--numi-accent-subtle); border: 1px solid var(--numi-accent-border); border-radius: 100px; padding: 4px 12px; font-size: 11px; font-weight: 600; color: var(--numi-accent-hi); font-family: var(--numi-font-mono); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 20px; }
+  .why-now-badge::before { content: '▲'; font-size: 8px; }
+
+  /* Comparable pill */
+  .comparable { display: inline-flex; align-items: center; gap: 8px; background: var(--numi-bg-raised); border: 1px solid var(--numi-border); border-radius: 6px; padding: 6px 12px; font-size: 12px; color: var(--numi-text-sub); }
+  .comparable strong { color: var(--numi-green-hi); font-family: var(--numi-font-mono); }
+</style>
+</head>
+<body>
+<div id="deck">
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 1 - Cover
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide active" id="slide-0">
+    <div class="numi-wordmark" style="margin-bottom:40px;">NUMI</div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;max-width:660px;">
+      <div class="why-now-badge">Seed Stage · April 2026</div>
+      <div class="deck-title">
+        The pre-launch<br>
+        validation layer<br>
+        for <span class="accent">growth teams.</span>
+      </div>
+      <div class="deck-sub" style="margin-top:24px;">
+        Growth teams at Series A–C companies go live with unvalidated
+        messaging every quarter - and discover the results 60–90 days later.
+        Numi gives them a simulation layer to know what lands before they spend.
+      </div>
+      <div style="margin-top:32px;padding:14px 20px;" class="p-card accent-border">
+        <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-accent);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Closest Comparable</div>
+        <div style="font-size:15px;font-weight:600;color:var(--numi-text);">Aaru raised at a <span style="color:var(--numi-green-hi);">$1B valuation</span> (Dec 2025) for synthetic population simulation.</div>
+        <div style="font-size:13px;color:var(--numi-text-muted);margin-top:4px;">Numi is the vertical campaign play - same mechanism, purpose-built for GTM.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 2 - The Problem
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-1">
+    <div class="slide-label">The Problem</div>
+    <div class="deck-h2">In 2024, the average Series B team commits<br>$200K+ in paid campaigns before a single<br>real buyer has evaluated the message.</div>
+    <div class="stat-row">
+      <div>
+        <div class="stat-large">$37B</div>
+        <div class="stat-label">in B2B digital ad spend fails to<br>convert every year (Forrester)</div>
+      </div>
+      <div>
+        <div class="stat-large">60–90</div>
+        <div class="stat-label">days to get signal from<br>a live B2B campaign</div>
+      </div>
+      <div>
+        <div class="stat-large">85%</div>
+        <div class="stat-label">of failed campaigns trace<br>to shallow market insights (HBR)</div>
+      </div>
+    </div>
+    <div class="deck-body" style="margin-top:28px;max-width:740px;">
+      <strong style="color:var(--numi-text);">There is no validation step</strong> between "we think this will land" and "$50K in spend."
+      The internal review process - VP approves copy, team ships - is not validation. It is consensus.
+      Copy is written for the room, not the buyer.
+    </div>
+    <div class="p-card accent-border" style="margin-top:20px;">
+      <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-accent);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Why Now</div>
+      <div style="font-size:17px;font-weight:600;color:var(--numi-text);margin-bottom:8px;">LLMs crossed the coherence threshold in 2023–24.</div>
+      <div style="font-size:14px;color:var(--numi-text-sub);line-height:1.55;">
+        Only now can AI simulate a credible B2B buyer persona with job-title-appropriate reasoning and realistic objections.
+        Post-2022 marketing efficiency pressure means CMOs face CFO scrutiny on every launch: "launch and see" is now politically dangerous.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 3 - The Gap (Current Process)
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-2">
+    <div class="slide-label">The Gap</div>
+    <div class="deck-h2">How campaigns get launched today.</div>
+    <div class="step-flow" style="margin-top:28px;">
+      <div class="step-box">
+        <div class="step-num">Step 1</div>
+        <div class="step-title">Draft Copy</div>
+        <div class="step-desc">Written for internal<br>consensus, not the buyer</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-box">
+        <div class="step-num">Step 2</div>
+        <div class="step-title">VP Reviews</div>
+        <div class="step-desc">Opinion-based approval,<br>no buyer signal</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-box danger">
+        <div class="step-num" style="color:var(--numi-red);">Missing</div>
+        <div class="step-title" style="color:var(--numi-red-hi);">No Validation</div>
+        <div class="step-desc" style="color:var(--numi-red-hi);">Fast, affordable pre-launch<br>signal does not exist</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-box">
+        <div class="step-num">Step 3</div>
+        <div class="step-title">Launch</div>
+        <div class="step-desc">$10K–$30K media budget<br>committed upfront</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-box">
+        <div class="step-num">Step 4</div>
+        <div class="step-title">Wait 60–90 Days</div>
+        <div class="step-desc">Learn the hard way<br>if messaging worked</div>
+      </div>
+    </div>
+    <div class="deck-body" style="margin-top:28px;max-width:700px;">
+      This is not A/B testing. There is no variant being tested against a control.
+      Teams are spending <strong style="color:var(--numi-text);">media budget as research budget</strong> - and discovering results on a quarterly reporting cycle.
+    </div>
+    <div class="deck-body" style="margin-top:12px;color:var(--numi-text-muted);">
+      The validation gap is structural: Wynter (real-panel message testing) is too slow and expensive for routine pre-launch use at Series B. A/B testing requires live traffic. There is nothing in between.
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 4 - The Solution
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-3">
+    <div class="slide-label">The Solution</div>
+    <div class="deck-h2">Numi is the missing step.</div>
+    <div class="step-flow" style="margin-top:24px;">
+      <div class="step-box">
+        <div class="step-num">Same as before</div>
+        <div class="step-title">Draft Copy</div>
+        <div class="step-desc">No workflow change</div>
+      </div>
+      <div class="step-arrow">→</div>
+      <div class="step-box highlight">
+        <div class="step-num" style="color:var(--numi-accent);">Numi - Step 1</div>
+        <div class="step-title">Simulate</div>
+        <div class="step-desc">Paste copy, select ICP<br>profile, run in seconds</div>
+      </div>
+      <div class="step-arrow" style="color:var(--numi-accent);">→</div>
+      <div class="step-box highlight">
+        <div class="step-num" style="color:var(--numi-accent);">Numi - Step 2</div>
+        <div class="step-title">Score</div>
+        <div class="step-desc">6 dimensions: relevance,<br>urgency, clarity,<br>differentiation, trust, CTA fit</div>
+      </div>
+      <div class="step-arrow" style="color:var(--numi-accent);">→</div>
+      <div class="step-box success">
+        <div class="step-num" style="color:var(--numi-green);">Result</div>
+        <div class="step-title" style="color:var(--numi-green-hi);">Launch with Signal</div>
+        <div class="step-desc" style="color:var(--numi-green-hi);">Validated message,<br>budget protected</div>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:24px;flex:0;gap:20px;">
+      <div class="p-card accent-border">
+        <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-accent);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">AI Differentiation</div>
+        <div style="font-size:13px;color:var(--numi-text-sub);line-height:1.5;">
+          Numi's simulation layer is trained on B2B buyer behavior patterns across industries - not generic LLM responses. Each of the 6 scoring dimensions is calibrated against real campaign outcome data. The more campaigns run, the more accurate the simulation becomes.
+        </div>
+      </div>
+      <div class="p-card" style="border-color:var(--numi-border-mid);">
+        <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Pricing Path</div>
+        <div style="font-size:13px;color:var(--numi-text-sub);line-height:1.5;">
+          <strong style="color:var(--numi-text);">Near-term:</strong> subscription ($99–$2K/month by tier).<br>
+          <strong style="color:var(--numi-text);">Roadmap:</strong> consumption pricing per campaign validated ($15–$50/run) - unlocking agency and SMB tiers without procurement friction.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 5 - TAM / Market Size
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-4">
+    <div class="slide-label">Market Size</div>
+    <div class="deck-h2" style="margin-bottom:24px;">A focused wedge with<br>a venture-scale horizon.</div>
+    <div class="three-col" style="flex:0;">
+      <div class="tam-tier tam-som">
+        <div class="tam-tier-label">SOM - Now</div>
+        <div class="tam-tier-value">$125M–$175M</div>
+        <div class="tam-tier-desc">25K–35K Demand Gen Managers at US/EU Series B SaaS at $5K ACV. Reachable in 24 months.</div>
+      </div>
+      <div class="tam-tier tam-sam">
+        <div class="tam-tier-label">SAM - 12–24 Months</div>
+        <div class="tam-tier-value">$500M+</div>
+        <div class="tam-tier-desc">All B2B digital campaign teams, Series A–D, 5–250 employees, globally. 200K+ matching profiles.</div>
+      </div>
+      <div class="tam-tier tam-total">
+        <div class="tam-tier-label">TAM - Platform Horizon</div>
+        <div class="tam-tier-value">$2B+</div>
+        <div class="tam-tier-desc">Any team validating messaging before committing media budget - DTC, agencies, mid-market. Includes DTC e-commerce expansion.</div>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:20px;flex:0;gap:20px;">
+      <div class="p-card" style="padding:16px 18px;">
+        <div style="font-family:var(--numi-font-mono);font-size:10px;font-weight:600;color:var(--numi-text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">Category Tailwinds</div>
+        <ul class="deck-list" style="margin-top:0;">
+          <li>Synthetic data market: <strong style="color:var(--numi-text);">$8.24B by 2029</strong> at 35.3% CAGR</li>
+          <li>B2B AI for sales/marketing: <strong style="color:var(--numi-text);">$240B by 2030</strong></li>
+          <li>Numi's wedge: vertical AI simulation with outcome feedback loop</li>
+        </ul>
+      </div>
+      <div class="p-card" style="padding:16px 18px;">
+        <div style="font-family:var(--numi-font-mono);font-size:10px;font-weight:600;color:var(--numi-text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">E-Commerce Secondary ICP</div>
+        <ul class="deck-list" style="margin-top:0;">
+          <li>Performance Marketer / Growth Lead at DTC/e-commerce brands</li>
+          <li>Ships 10–30 ad variants/month - most fail before budget is committed</li>
+          <li>Faster feedback cycles (days, not months)</li>
+          <li>Established willingness to pay for performance tools</li>
+          <li>Status: validating fit - discovery outreach in progress</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 6 - Competitive Landscape
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-5">
+    <div class="slide-label">Competitive Landscape</div>
+    <div class="deck-h2" style="margin-bottom:16px;">Every solution either burns budget<br>or doesn't improve over time.</div>
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Solution</th>
+          <th>Pre-spend?</th>
+          <th>Fast?</th>
+          <th>Affordable?</th>
+          <th>Gets smarter over time?</th>
+          <th>Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>A/B Testing</strong></td>
+          <td><span class="tag-no">No</span></td>
+          <td><span class="tag-no">No</span></td>
+          <td><span class="tag-mid">Sort of</span></td>
+          <td><span class="tag-no">No</span></td>
+          <td style="font-size:12px;color:var(--numi-text-muted);">Burns the budget you're trying to protect</td>
+        </tr>
+        <tr>
+          <td><strong>Wynter</strong></td>
+          <td><span class="tag-yes">Yes</span></td>
+          <td><span class="tag-no">No</span></td>
+          <td><span class="tag-no">No</span></td>
+          <td><span class="tag-no">No</span></td>
+          <td style="font-size:12px;color:var(--numi-text-muted);">Too slow, too expensive for routine Series B use</td>
+        </tr>
+        <tr>
+          <td><strong>Creative Tools (Marpipe, Motion)</strong></td>
+          <td><span class="tag-mid">Partial</span></td>
+          <td><span class="tag-yes">Yes</span></td>
+          <td><span class="tag-mid">Sort of</span></td>
+          <td><span class="tag-no">No</span></td>
+          <td style="font-size:12px;color:var(--numi-text-muted);">Visual creative only - not copy/messaging strategy</td>
+        </tr>
+        <tr>
+          <td><strong>Internal review</strong></td>
+          <td><span class="tag-yes">Yes</span></td>
+          <td><span class="tag-yes">Yes</span></td>
+          <td><span class="tag-yes">Yes</span></td>
+          <td><span class="tag-no">No</span></td>
+          <td style="font-size:12px;color:var(--numi-text-muted);">Current default - zero buyer signal, pure opinion</td>
+        </tr>
+        <tr class="row-numi">
+          <td>⚡ <strong>Numi</strong></td>
+          <td><span class="tag-yes">Yes</span></td>
+          <td><span class="tag-yes">Yes</span></td>
+          <td><span class="tag-yes">Yes</span></td>
+          <td><span class="tag-yes">Yes - outcome loop</span></td>
+          <td style="font-size:12px;color:var(--numi-accent-hi);font-weight:600;">The only system where each run improves future predictions. Wynter panels give opinions. Numi builds a model.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="deck-body" style="margin-top:16px;color:var(--numi-text-muted);font-size:12px;">
+      <strong style="color:var(--numi-text);">Wynter risk:</strong> Could add an AI simulation tier. Our response: Wynter's panel data and Numi's outcome-linked simulation data are different assets. Wynter cannot retroactively collect campaign outcome correlations. The mechanism is the moat, not the feature.
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 7 - The Moat
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-6">
+    <div class="slide-label">Defensibility</div>
+    <div class="deck-h2" style="margin-bottom:8px;">You cannot go back and track<br>what you did not track.</div>
+    <div class="deck-body" style="color:var(--numi-text-muted);margin-bottom:20px;font-size:14px;">
+      No competitor is building <em>outcome-linked simulation data</em> - campaign scores mapped to real CTR and pipeline results. This gap compounds daily and is structurally irreversible.
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center;">
+      <div class="moat-item">
+        <div>
+          <div class="moat-phase">Phase 1 · 0–50 Accounts</div>
+          <div class="moat-title">Outcome Calibration Begins</div>
+          <div class="moat-desc">No competitor can replicate this retroactively. Outcome correlation that compounds over time - not a feature, a mechanism.</div>
+          <div class="moat-milestone">Milestone: first 50 accounts running campaigns with outcome tracking</div>
+        </div>
+      </div>
+      <div class="moat-item">
+        <div>
+          <div class="moat-phase">Phase 2 · 50–200 Accounts</div>
+          <div class="moat-title">ICP Signal Library</div>
+          <div class="moat-desc">Proprietary benchmarks no panel study produces. Cross-customer data makes the product better for every user - this is the network effect layer.</div>
+          <div class="moat-milestone">Milestone: benchmarks cover 10+ industry verticals</div>
+        </div>
+      </div>
+      <div class="moat-item">
+        <div>
+          <div class="moat-phase">Phase 3 · 200+ Accounts</div>
+          <div class="moat-title">Workflow Lock-In + Integrations</div>
+          <div class="moat-desc">HubSpot / LinkedIn Ads / GA4 close the feedback loop automatically - real results compare to simulation score, model improves. Once Numi is the required pre-launch gate, switching costs are structural.</div>
+          <div class="moat-milestone">Milestone: 3+ integrations live, 80%+ 12-month retention</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 8 - Honest Risks
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-7">
+    <div class="slide-label">Where We Could Fail</div>
+    <div class="deck-h2" style="margin-bottom:20px;">Five real risks - and how we're derisking each.</div>
+    <div style="display:flex;flex-direction:column;gap:18px;flex:1;justify-content:center;">
+      <div class="risk-item">
+        <span class="risk-badge risk-high">High</span>
+        <div class="risk-content">
+          <strong>Core product bet is unproven</strong>
+          <span>No evidence yet that AI-simulated feedback predicts real campaign performance. If the signal is noise, the product has no value.</span>
+          <span class="risk-fix">→ Derisking: 90-day experiment - 5 beta customers run campaigns through Numi, then track actual CTR vs. simulation score. Go/no-go at 10 weeks.</span>
+        </div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-badge risk-high">High</span>
+        <div class="risk-content">
+          <strong>Behavior change is hard</strong>
+          <span>Teams under deadline pressure default to "just launch it." Adding a pre-launch step requires discipline even if Numi is good.</span>
+          <span class="risk-fix">→ Derisking: Design Numi to take &lt;5 minutes. Make it the step a VP asks for, not one the team adds. Change management = manager pull, not IC push.</span>
+        </div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-badge risk-medium">Med</span>
+        <div class="risk-content">
+          <strong>ICP demand is research-based, not confirmed</strong>
+          <span>ICP card was built from public data and proxy interviews - not 5 real discovery calls with live buyers. Outreach and ad tests are pending.</span>
+          <span class="risk-fix">→ Derisking: Cold outreach to 20 ICPs and $300 paid ad test will generate first real demand signal in 30 days.</span>
+        </div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-badge risk-medium">Med</span>
+        <div class="risk-content">
+          <strong>Incumbents (Wynter) can add AI simulation</strong>
+          <span>If Wynter adds an AI tier at lower price, feature differentiation collapses. Moat must be structural, not feature-based.</span>
+          <span class="risk-fix">→ Derisking: Wynter cannot retroactively collect outcome-linked data. Speed to 50 accounts is the priority - each account is a data asset they cannot copy.</span>
+        </div>
+      </div>
+      <div class="risk-item">
+        <span class="risk-badge risk-medium">Med</span>
+        <div class="risk-content">
+          <strong>Revenue model untested</strong>
+          <span>Pricing hypothesis exists ($99–$2K/month). No willingness-to-pay data. Buyers may love the concept and not pay for it separately.</span>
+          <span class="risk-fix">→ Derisking: First 5 beta customers pay $300–$500/month. No free tier. Paying from day one validates the model and builds outcome data.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 9 - Status & Traction
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-8">
+    <div class="slide-label">Status &amp; Traction</div>
+    <div class="deck-h2" style="margin-bottom:24px;">Pre-revenue. Product is live.<br>Demand validation underway.</div>
+    <div class="two-col">
+      <div>
+        <div class="deck-h3">Built</div>
+        <ul class="deck-list">
+          <li>Core simulation engine - live</li>
+          <li>Synthetic ICP engine with multi-persona support</li>
+          <li>Campaign scoring interface (6-dimension scoring)</li>
+          <li>ICP hypothesis defined from primary market research</li>
+          <li>Brand system and full UI live at numigtm.com</li>
+          <li>Funnel simulator and ICP library operational</li>
+        </ul>
+      </div>
+      <div>
+        <div class="deck-h3">Next 60 Days</div>
+        <ul class="deck-list">
+          <li>Cold outreach to 20 target ICPs - measure reply rate</li>
+          <li>$300 paid ad test targeting primary ICP</li>
+          <li>Competitive map + pricing validation</li>
+          <li>3 positioning statements + 5 cold email variants tested</li>
+          <li>First 5 discovery calls with live buyers</li>
+          <li>First paying beta customer at $300–$500/month</li>
+        </ul>
+      </div>
+    </div>
+    <div class="p-card" style="margin-top:20px;border-color:var(--numi-yellow-border);background:var(--numi-yellow-dim);">
+      <strong style="color:var(--numi-yellow-hi);">Honest read:</strong>
+      <span style="font-size:14px;color:var(--numi-text-sub);"> No paying customers yet. Waitlist is live at numigtm.com. No cold reply data yet. The product exists and the hypothesis is well-reasoned. The next 60 days determine whether demand is real - everything is designed to answer that question as fast as possible.</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 10 - The Ask
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-9">
+    <div class="slide-label">The Ask</div>
+    <div class="deck-h2" style="margin-bottom:8px;">Raising $500K pre-seed<br>at a $4M cap.</div>
+    <div class="deck-body" style="margin-bottom:20px;color:var(--numi-text-muted);">
+      12-month runway. Three derisking milestones before we raise a Series A.
+    </div>
+    <div class="three-col" style="flex:0;gap:16px;margin-bottom:16px;">
+      <div class="p-card green-border">
+        <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-green-hi);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Milestone 1 · Month 3</div>
+        <div style="font-size:13px;font-weight:600;color:var(--numi-text);margin-bottom:4px;">Demand Signal</div>
+        <div style="font-size:14px;color:var(--numi-text-sub);">5 paying beta customers at $300–$500/month. Proves willingness to pay and generates first outcome data.</div>
+      </div>
+      <div class="p-card green-border">
+        <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-green-hi);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Milestone 2 · Month 6</div>
+        <div style="font-size:13px;font-weight:600;color:var(--numi-text);margin-bottom:4px;">Predictive Validity</div>
+        <div style="font-size:14px;color:var(--numi-text-sub);">First outcome calibration batch - 50+ campaigns with real CTR vs. simulation score. Proves or disproves the core bet.</div>
+      </div>
+      <div class="p-card green-border">
+        <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-green-hi);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Milestone 3 · Month 9</div>
+        <div style="font-size:13px;font-weight:600;color:var(--numi-text);margin-bottom:4px;">Retention Anchor</div>
+        <div style="font-size:14px;color:var(--numi-text-sub);">80%+ monthly retention among beta cohort. De-risks behavior change assumption. Sets up Series A narrative.</div>
+      </div>
+    </div>
+    <div class="ask-grid">
+      <div class="ask-item">
+        <div class="ask-item-title">Introductions</div>
+        <div class="ask-item-body">Series B demand gen managers at B2B SaaS. Performance marketers at DTC brands with $500K+ annual ad spend. GTM advisors who've built validation into campaign workflow.</div>
+      </div>
+      <div class="ask-item">
+        <div class="ask-item-title">Advisors</div>
+        <div class="ask-item-body">If you've run demand gen at a Series B - help us stress-test the ICP card, validate the pricing model, or shape the first outbound sequence. 10 hours = meaningful signal.</div>
+      </div>
+    </div>
+    <div style="margin-top:16px;display:flex;align-items:center;gap:14px;">
+      <div class="numi-wordmark" style="font-size:15px;">NUMI</div>
+      <span style="color:var(--numi-text-muted);font-size:12px;">The pre-launch validation layer for growth teams.</span>
+      <span style="color:var(--numi-border-mid);margin-left:auto;font-family:var(--numi-font-mono);font-size:10px;">Confidential · April 2026</span>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       SLIDE 11 - Founder
+  ══════════════════════════════════════════════════════════ -->
+  <div class="slide" id="slide-10">
+    <div class="slide-label">Founder</div>
+    <div class="deck-h2" style="margin-bottom:28px;">Built by the operator<br>who lived the problem.</div>
+    <div class="two-col" style="gap:32px;align-items:start;">
+      <div>
+        <div class="icp-card" style="margin-bottom:20px;">
+          <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:14px;">
+            <img src="/static/ron-avatar.jpg" alt="Ron Junior van Cann" style="width:72px;height:72px;border-radius:8px;object-fit:cover;object-position:center top;flex-shrink:0;border:1px solid var(--numi-border);" />
+            <div>
+              <div class="icp-card-label" style="margin-bottom:4px;">Ron Junior van Cann</div>
+              <div class="icp-card-title" style="font-size:20px;margin-bottom:2px;">GTM Operator. Builder.</div>
+              <div class="icp-card-sub">Hamburg, Germany · EN / DE / NL / ES</div>
+            </div>
+          </div>
+          <div class="icp-meta">
+            <div class="icp-meta-row">
+              <span class="icp-meta-key">Background</span>
+              <span class="icp-meta-value">4 yrs B2B SaaS GTM &amp; growth</span>
+            </div>
+            <div class="icp-meta-row">
+              <span class="icp-meta-key">Last role</span>
+              <span class="icp-meta-value">GTM Engineer (Dec 2025–Mar 2026)</span>
+            </div>
+            <div class="icp-meta-row">
+              <span class="icp-meta-key">Before that</span>
+              <span class="icp-meta-value">AskUI GmbH — GTM &amp; Customer Success</span>
+            </div>
+            <div class="icp-meta-row">
+              <span class="icp-meta-key">LinkedIn</span>
+              <span class="icp-meta-value">ronjuniorvancann</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="p-card accent-border">
+          <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-accent);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Why This Founder</div>
+          <div style="font-size:14px;color:var(--numi-text-sub);line-height:1.6;">
+            I was the GTM operator who watched $50K in campaign budget disappear 60 days before anyone knew the message didn't land. At AskUI, I tripled organic traffic (2K to 9K daily impressions) and drove €230K in revenue — then spent my last role building predictive growth models and LLM-powered tools by hand. Numi is the tool I should have had.
+          </div>
+        </div>
+        <div class="p-card">
+          <div style="font-family:var(--numi-font-mono);font-size:10px;color:var(--numi-text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">Track Record</div>
+          <ul class="deck-list" style="margin-top:0;">
+            <li>Tripled organic traffic at AskUI — 2K to 9K daily impressions</li>
+            <li>Drove €230K revenue + 7-figure pipeline from GTM motion</li>
+            <li>Scaled organic search 10M to 14.5M impressions (+45%) at last role</li>
+            <li>Built predictive BigQuery growth models and LLM workflows before it was standard</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<div id="nav">
+  <button class="nav-btn" onclick="go(-1)">←</button>
+  <div id="dots"></div>
+  <span id="slide-counter">1 / —</span>
+  <button class="nav-btn" onclick="go(1)">→</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total  = slides.length;
+  let current  = 0;
+
+  document.getElementById('slide-counter').textContent = '1 / ' + total;
+
+  const dotsEl = document.getElementById('dots');
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    if (n === current) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit-left');
+    setTimeout(() => slides[current].classList.remove('exit-left'), 350);
+    current = ((n % total) + total) % total;
+    slides[current].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    document.getElementById('slide-counter').textContent = (current + 1) + ' / ' + total;
+  }
+
+  function go(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                     go(-1);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - ICP Research Dashboard</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  /* ── Page-specific layout ── */
+  main { padding: 40px 0 80px; }
+
+  .hero-layout {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-end;
+  }
+
+  .hero-right-stat {
+    text-align: right;
+  }
+
+  .hero-right-stat .hr-label {
+    font-size: 11px;
+    color: var(--numi-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 3px;
+  }
+
+  .hero-right-stat .hr-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--numi-font-mono);
+    color: var(--numi-text);
+  }
+
+  .hero-right-stat .hr-sub {
+    font-size: 12px;
+    color: var(--numi-text-muted);
+  }
+
+  /* Competitive grid */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 720px) {
+    .hero-layout { grid-template-columns: 1fr; }
+    .comp-grid   { grid-template-columns: 1fr; }
+    .hero-right  { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="numi-container--wide">
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:32px 0 24px;border-bottom:1px solid var(--numi-border)">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="numi-logo">🎯</div>
+      <div class="numi-logo-text">
+        <h1>Numi</h1>
+        <p>ICP Research Dashboard</p>
+      </div>
+    </div>
+    <a href="/" class="numi-nav-back">← Back to App</a>
+  </header>
+
+  <main>
+
+    <!-- Page header -->
+    <div style="margin-bottom:40px">
+      <div class="numi-page-eyebrow">🔬 Internal Research</div>
+      <h2 class="numi-page-title">Ideal Customer Profile</h2>
+      <p class="numi-page-desc">Primary ICP research for Numi's go-to-market strategy - sourced from ICP Intern research (NUM-9, NUM-10, NUM-11).</p>
+    </div>
+
+    <!-- Hero summary card -->
+    <div class="numi-hero-card">
+      <div class="hero-layout">
+        <div>
+          <h3>The Pre-Launch Validation Buyer</h3>
+          <p class="numi-hero-subtitle">Demand gen leaders at Series A–B SaaS companies who need to validate messaging before burning ad spend.</p>
+          <div class="numi-hero-stats">
+            <div class="numi-stat-block">
+              <span class="numi-stat-value">Series B</span>
+              <span class="numi-stat-label">Sweet Spot</span>
+            </div>
+            <div class="numi-stat-block">
+              <span class="numi-stat-value">50–150</span>
+              <span class="numi-stat-label">Employees</span>
+            </div>
+            <div class="numi-stat-block">
+              <span class="numi-stat-value">$5–20M</span>
+              <span class="numi-stat-label">ARR Range</span>
+            </div>
+            <div class="numi-stat-block">
+              <span class="numi-stat-value">3–8</span>
+              <span class="numi-stat-label">Mktg Team</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-right-stat">
+            <div class="hr-label">Budget Authority</div>
+            <div class="hr-value">$5K–$30K/yr</div>
+            <div class="hr-sub">tools approval</div>
+          </div>
+          <div class="hero-right-stat">
+            <div class="hr-label">Program Spend</div>
+            <div class="hr-value">$150K–$500K/yr</div>
+            <div class="hr-sub">total authority</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAM banner -->
+    <div class="numi-highlight-banner">
+      <div>
+        <div class="numi-hl-label">Total Addressable Market (TAM)</div>
+        <div class="numi-hl-value">25,000 – 35,000 individuals</div>
+        <div class="numi-hl-desc">US individuals matching primary titles at Series A–C B2B SaaS companies</div>
+      </div>
+      <span style="font-size:32px;opacity:0.5">🌐</span>
+    </div>
+
+    <!-- Job Title Tiers -->
+    <div class="numi-section">
+      <h3 class="numi-section-title">Job Title Priority Tiers</h3>
+      <p class="numi-section-sub">Ranked by buying authority and demand gen ownership</p>
+      <div class="numi-table">
+        <div class="numi-table-row" style="grid-template-columns: 80px 1fr">
+          <span class="numi-badge numi-badge--p1">P1</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="numi-chip">Demand Generation Manager</span>
+            <span class="numi-chip">Head of Demand Gen</span>
+            <span class="numi-chip">Growth Marketing Manager</span>
+          </div>
+        </div>
+        <div class="numi-table-row" style="grid-template-columns: 80px 1fr">
+          <span class="numi-badge numi-badge--p2">P2</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="numi-chip">VP Marketing (Series A)</span>
+            <span class="numi-chip">Director of Demand Generation (Series C)</span>
+            <span class="numi-chip">Growth Lead</span>
+          </div>
+        </div>
+        <div class="numi-table-row" style="grid-template-columns: 80px 1fr">
+          <span class="numi-badge numi-badge--p3">P3</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <span class="numi-chip">Performance Marketing Manager</span>
+            <span class="numi-chip">Integrated Campaigns Manager</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Company Profile Stats -->
+    <div class="numi-section">
+      <h3 class="numi-section-title">Company Profile</h3>
+      <p class="numi-section-sub">Firmographic characteristics of the ideal account</p>
+      <div class="numi-grid-auto">
+        <div class="numi-card">
+          <div style="font-size:20px;margin-bottom:10px">📈</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--numi-font-mono);margin-bottom:4px">$5M–$20M</div>
+          <div style="font-size:11px;color:var(--numi-text-muted);text-transform:uppercase;letter-spacing:.06em">ARR Sweet Spot</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-top:6px">Series B - primary target</div>
+        </div>
+        <div class="numi-card">
+          <div style="font-size:20px;margin-bottom:10px">🔁</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--numi-font-mono);margin-bottom:4px">$2M–$5M</div>
+          <div style="font-size:11px;color:var(--numi-text-muted);text-transform:uppercase;letter-spacing:.06em">ARR Secondary</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-top:6px">Late Series A - also qualified</div>
+        </div>
+        <div class="numi-card">
+          <div style="font-size:20px;margin-bottom:10px">👥</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--numi-font-mono);margin-bottom:4px">50–150</div>
+          <div style="font-size:11px;color:var(--numi-text-muted);text-transform:uppercase;letter-spacing:.06em">Total Employees</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-top:6px">SMB-to-mid market</div>
+        </div>
+        <div class="numi-card">
+          <div style="font-size:20px;margin-bottom:10px">📣</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--numi-font-mono);margin-bottom:4px">3–8</div>
+          <div style="font-size:11px;color:var(--numi-text-muted);text-transform:uppercase;letter-spacing:.06em">Marketing Team Size</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-top:6px">1–2 demand gen headcount</div>
+        </div>
+        <div class="numi-card">
+          <div style="font-size:20px;margin-bottom:10px">💰</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--numi-font-mono);margin-bottom:4px">$150K–$500K</div>
+          <div style="font-size:11px;color:var(--numi-text-muted);text-transform:uppercase;letter-spacing:.06em">Annual Program Spend</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-top:6px">Total budget authority</div>
+        </div>
+        <div class="numi-card">
+          <div style="font-size:20px;margin-bottom:10px">🛠️</div>
+          <div style="font-size:22px;font-weight:700;font-family:var(--numi-font-mono);margin-bottom:4px">$5K–$30K</div>
+          <div style="font-size:11px;color:var(--numi-text-muted);text-transform:uppercase;letter-spacing:.06em">Tool Approval</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-top:6px">Can approve without VP sign-off</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pain Points -->
+    <div class="numi-section">
+      <h3 class="numi-section-title">Top Pain Points</h3>
+      <p class="numi-section-sub">Urgency-ranked problems driving purchase intent</p>
+      <div>
+        <div class="numi-pain-item">
+          <div class="numi-pain-header">
+            <span class="numi-pain-title">Campaigns launch on unvalidated messaging</span>
+            <span class="numi-badge numi-badge--danger">Critical</span>
+          </div>
+          <div class="numi-bar-track numi-pain-bar--critical"><div class="numi-bar-fill" style="width:95%;background:var(--numi-red)"></div></div>
+          <div class="numi-pain-detail">The core workflow failure - demand gen teams have no fast pre-spend validation layer. Messaging goes live untested.</div>
+        </div>
+        <div class="numi-pain-item">
+          <div class="numi-pain-header">
+            <span class="numi-pain-title">$12K–$50K/quarter burned discovering what doesn't work</span>
+            <span class="numi-badge numi-badge--warning">High</span>
+          </div>
+          <div class="numi-bar-track"><div class="numi-bar-fill" style="width:78%;background:var(--numi-yellow)"></div></div>
+          <div class="numi-pain-detail">Real ad spend becomes the testing mechanism. Discovery happens after the money is gone.</div>
+        </div>
+        <div class="numi-pain-item">
+          <div class="numi-pain-header">
+            <span class="numi-pain-title">No fast, affordable pre-launch validation alternative</span>
+            <span class="numi-badge numi-badge--neutral">Medium-High</span>
+          </div>
+          <div class="numi-bar-track"><div class="numi-bar-fill" style="width:62%;background:var(--numi-blue)"></div></div>
+          <div class="numi-pain-detail">Wynter is too expensive ($1,500+/test) and slow (2–7 days). A/B testing requires live spend with a 60–90 day feedback loop.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Process vs Numi -->
+    <div class="numi-section">
+      <h3 class="numi-section-title">Current "Validation" Process</h3>
+      <p class="numi-section-sub">How prospects validate messaging today - without Numi</p>
+      <div>
+        <div class="numi-step">
+          <div class="numi-step-connector">
+            <div class="numi-step-num">1</div>
+            <div class="numi-step-line"></div>
+          </div>
+          <div class="numi-step-content">
+            <div class="numi-step-label">Draft messaging internally</div>
+            <div class="numi-step-sub">PMM or demand gen writes copy in isolation</div>
+          </div>
+        </div>
+        <div class="numi-step">
+          <div class="numi-step-connector">
+            <div class="numi-step-num">2</div>
+            <div class="numi-step-line"></div>
+          </div>
+          <div class="numi-step-content">
+            <div class="numi-step-label">Review with VP Marketing / founder</div>
+            <div class="numi-step-sub">Internal gut-check - no external validation</div>
+          </div>
+        </div>
+        <div class="numi-step">
+          <div class="numi-step-connector">
+            <div class="numi-step-num">3</div>
+            <div class="numi-step-line"></div>
+          </div>
+          <div class="numi-step-content">
+            <div class="numi-step-label">Launch with $5–15K test budget</div>
+            <div class="numi-step-sub" style="color:var(--numi-red-hi)">Spend committed before any signal</div>
+          </div>
+        </div>
+        <div class="numi-step">
+          <div class="numi-step-connector">
+            <div class="numi-step-num">4</div>
+            <div class="numi-step-line"></div>
+          </div>
+          <div class="numi-step-content">
+            <div class="numi-step-label">Wait 60–90 days for signal</div>
+            <div class="numi-step-sub" style="color:var(--numi-yellow)">Long feedback loop, quarter already affected</div>
+          </div>
+        </div>
+        <div class="numi-step">
+          <div class="numi-step-connector">
+            <div class="numi-step-num numi-step-num--danger">5</div>
+          </div>
+          <div class="numi-step-content">
+            <div class="numi-step-label" style="color:var(--numi-red-hi)">Learn the hard way</div>
+            <div class="numi-step-sub">Pipeline miss, wasted CAC, post-mortem</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trigger Events -->
+    <div class="numi-section">
+      <h3 class="numi-section-title">Buying Trigger Events</h3>
+      <p class="numi-section-sub">Moments that create urgency and accelerate purchase decisions</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">
+        <div class="numi-trigger-item"><span style="font-size:18px;flex-shrink:0">📉</span>Missed pipeline quarter traced to bad messaging</div>
+        <div class="numi-trigger-item"><span style="font-size:18px;flex-shrink:0">🚀</span>New campaign series kicking off</div>
+        <div class="numi-trigger-item"><span style="font-size:18px;flex-shrink:0">🧑‍💼</span>New PMM or Demand Gen hire joining</div>
+        <div class="numi-trigger-item"><span style="font-size:18px;flex-shrink:0">📊</span>Board pressure to reduce CAC</div>
+        <div class="numi-trigger-item"><span style="font-size:18px;flex-shrink:0">❌</span>Failed A/B test with real spend</div>
+        <div class="numi-trigger-item"><span style="font-size:18px;flex-shrink:0">⚔️</span>Competitor stealing deals with sharper messaging</div>
+        <div class="numi-trigger-item"><span style="font-size:18px;flex-shrink:0">💸</span>Series B fundraise - need to scale demand gen</div>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="numi-section">
+      <h3 class="numi-section-title">Typical Tech Stack</h3>
+      <p class="numi-section-sub">Tools already in use - integration and positioning context</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">
+        <div class="numi-tech-category">
+          <div class="numi-tech-label">Paid Ads</div>
+          <div class="numi-tech-tools">
+            <span class="numi-tech-tool">LinkedIn Ads</span>
+            <span class="numi-tech-tool">Google Ads</span>
+            <span class="numi-tech-tool">Meta</span>
+          </div>
+        </div>
+        <div class="numi-tech-category">
+          <div class="numi-tech-label">CRM</div>
+          <div class="numi-tech-tools">
+            <span class="numi-tech-tool">HubSpot</span>
+            <span class="numi-tech-tool">Salesforce</span>
+          </div>
+        </div>
+        <div class="numi-tech-category">
+          <div class="numi-tech-label">Marketing Automation</div>
+          <div class="numi-tech-tools">
+            <span class="numi-tech-tool">HubSpot</span>
+            <span class="numi-tech-tool">Marketo</span>
+            <span class="numi-tech-tool">Pardot</span>
+          </div>
+        </div>
+        <div class="numi-tech-category">
+          <div class="numi-tech-label">Analytics</div>
+          <div class="numi-tech-tools">
+            <span class="numi-tech-tool">GA4</span>
+            <span class="numi-tech-tool">Mixpanel</span>
+            <span class="numi-tech-tool">Heap</span>
+          </div>
+        </div>
+        <div class="numi-tech-category">
+          <div class="numi-tech-label">ABM (sometimes)</div>
+          <div class="numi-tech-tools">
+            <span class="numi-tech-tool">6sense</span>
+            <span class="numi-tech-tool">Demandbase</span>
+          </div>
+        </div>
+        <div class="numi-tech-category">
+          <div class="numi-tech-label">Outbound</div>
+          <div class="numi-tech-tools">
+            <span class="numi-tech-tool">Apollo</span>
+            <span class="numi-tech-tool">Outreach</span>
+            <span class="numi-tech-tool">Salesloft</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Competitive Positioning -->
+    <div class="numi-section">
+      <h3 class="numi-section-title">Competitive Whitespace</h3>
+      <p class="numi-section-sub">Why existing solutions fall short - and where Numi wins</p>
+      <div class="comp-grid">
+        <div class="numi-card">
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">Wynter</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-bottom:20px">B2B message testing panel</div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Speed</span><span class="numi-comp-row-val numi-val--bad">2–7 days</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Cost / test</span><span class="numi-comp-row-val numi-val--bad">$1,500+</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Workflow fit</span><span class="numi-comp-row-val numi-val--bad">Research team</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Pre-spend</span><span class="numi-comp-row-val numi-val--neutral">Partial</span></div>
+        </div>
+        <div class="numi-card">
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px">A/B Testing</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-bottom:20px">Live ad experimentation</div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Speed</span><span class="numi-comp-row-val numi-val--bad">60–90 days</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Cost / test</span><span class="numi-comp-row-val numi-val--bad">$5–15K spend</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Workflow fit</span><span class="numi-comp-row-val numi-val--neutral">Demand gen</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Pre-spend</span><span class="numi-comp-row-val numi-val--bad">No - is the spend</span></div>
+        </div>
+        <div class="numi-card numi-card--accent">
+          <div style="font-size:16px;font-weight:700;margin-bottom:4px;color:var(--numi-accent-hi)">✦ Numi</div>
+          <div style="font-size:12px;color:var(--numi-text-muted);margin-bottom:20px">Synthetic ICP simulation</div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Speed</span><span class="numi-comp-row-val numi-val--good">&lt; 30 seconds</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Cost / test</span><span class="numi-comp-row-val numi-val--good">Subscription</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Workflow fit</span><span class="numi-comp-row-val numi-val--good">Demand gen native</span></div>
+          <div class="numi-comp-row"><span class="numi-comp-row-label">Pre-spend</span><span class="numi-comp-row-val numi-val--good">Yes - always</span></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="numi-footer">
+    <span>Numi ICP Research - Internal Use Only</span>
+    <span>NUM-9 · NUM-10 · NUM-11</span>
+  </footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - Funnel Simulator</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 32px 0 24px; border-bottom: 1px solid var(--numi-border); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .nav-links { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .field { margin-bottom: 14px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+
+  .touch-card { border: 1px solid var(--numi-border); border-radius: 8px; padding: 18px; margin-bottom: 12px; background: var(--numi-bg-raised); position: relative; }
+  .touch-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .touch-num { font-family: var(--numi-font-mono); font-size: 11px; font-weight: 600; background: var(--numi-accent-dim); color: var(--numi-accent-hi); border-radius: 4px; padding: 2px 8px; }
+  .touch-remove { margin-left: auto; background: none; border: none; cursor: pointer; color: var(--numi-text-muted); font-size: 16px; line-height: 1; padding: 2px 6px; border-radius: 4px; }
+  .touch-remove:hover { background: var(--numi-red-dim); color: var(--numi-red); }
+
+  .result-touch { border: 1px solid var(--numi-border); border-radius: 8px; padding: 16px; margin-bottom: 10px; }
+  .result-touch-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .score-bar-wrap { background: var(--numi-bg-sunken); border-radius: 4px; height: 6px; margin: 6px 0 2px; overflow: hidden; }
+  .score-bar { height: 6px; border-radius: 4px; transition: width 0.4s ease; }
+
+  .funnel-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 600px) { .funnel-summary { grid-template-columns: 1fr; } }
+  .summary-stat { background: var(--numi-bg-raised); border: 1px solid var(--numi-border); border-radius: 8px; padding: 14px 16px; }
+  .summary-stat-val { font-family: var(--numi-font-mono); font-size: 24px; font-weight: 600; color: var(--numi-text); margin-bottom: 2px; }
+  .summary-stat-lbl { font-size: 11px; color: var(--numi-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .insight-list { margin: 0; padding: 0 0 0 16px; }
+  .insight-list li { margin-bottom: 4px; font-size: 13px; color: var(--numi-text-sub); }
+
+  .touch-detail { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--numi-border); }
+  .touch-detail.open { display: block; }
+  .toggle-detail { background: none; border: 1px solid var(--numi-border); border-radius: 4px; padding: 3px 10px; font-size: 11px; cursor: pointer; color: var(--numi-text-muted); margin-top: 4px; }
+  .toggle-detail:hover { border-color: var(--numi-accent-border); color: var(--numi-accent); }
+
+  .fatigue-badge { font-family: var(--numi-font-mono); font-size: 10px; padding: 1px 6px; border-radius: 3px; background: var(--numi-yellow-dim); color: var(--numi-yellow-hi); border: 1px solid var(--numi-yellow-border); }
+  .fatigue-badge.none { background: var(--numi-green-dim); color: var(--numi-green-hi); border-color: var(--numi-green-border); }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="numi-logo">⚡</div>
+    <div class="numi-logo-text">
+      <h1>Numi</h1>
+      <p>Funnel Simulator</p>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="numi-btn numi-btn--ghost numi-btn--sm">Score Copy</a>
+      <a href="/library" class="numi-btn numi-btn--ghost numi-btn--sm">ICP Library</a>
+      <a href="/campaign" class="numi-btn numi-btn--ghost numi-btn--sm">Campaign</a>
+    </div>
+  </header>
+
+  <div style="padding: 28px 0;">
+
+    <!-- ICP Setup -->
+    <div class="numi-card" style="margin-bottom: 16px;">
+      <p class="numi-card-label">ICP Profile</p>
+      <div class="field">
+        <label class="numi-label">ICP JSON <span class="numi-label-hint">- paste or load from library</span></label>
+        <div class="numi-example-strip">
+          <button class="numi-example-btn" onclick="loadLibraryICP('preset-saas-vp-marketing')">VP Marketing SaaS</button>
+          <button class="numi-example-btn" onclick="loadLibraryICP('preset-saas-founder-seed')">Seed Founder</button>
+          <button class="numi-example-btn" onclick="loadLibraryICP('preset-saas-sdr-manager')">SDR Manager</button>
+          <button class="numi-example-btn" onclick="loadLibraryICP('preset-devtools-senior-engineer')">Senior Engineer</button>
+        </div>
+        <textarea id="funnelICP" class="numi-textarea numi-textarea--mono" rows="10" placeholder='{"name":"…","psychographic":{…},"environmental":{…},"historical":{…},"semantic":{…}}'></textarea>
+      </div>
+      <div class="field">
+        <label class="numi-label">Funnel Goal <span class="numi-label-hint">(optional)</span></label>
+        <input id="funnelGoal" class="numi-input" type="text" placeholder="e.g. Book a demo call, Free trial signup, Reply to connection request" />
+      </div>
+    </div>
+
+    <!-- Touches -->
+    <div class="numi-card" style="margin-bottom: 16px;">
+      <p class="numi-card-label">Sequence Touches</p>
+      <p style="font-size:12px;color:var(--numi-text-muted);margin-bottom:14px">Add each message in order. The simulator applies fatigue penalties as the sequence progresses based on the ICP's message saturation level.</p>
+      <div id="touchList"></div>
+      <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="addTouch()" style="margin-top:6px">+ Add Touch</button>
+    </div>
+
+    <button id="simulateBtn" class="numi-btn numi-btn--primary" onclick="runSimulation()" style="width:100%;margin-bottom:28px">
+      Simulate Funnel →
+    </button>
+
+    <!-- Results -->
+    <div id="resultsSection" class="hidden">
+      <div id="funnelSummary" class="funnel-summary"></div>
+
+      <div class="numi-card" style="margin-bottom:16px;">
+        <p class="numi-card-label">Sequence Analysis</p>
+        <div id="sequenceInsights"></div>
+      </div>
+
+      <div class="numi-card">
+        <p class="numi-card-label">Touch-by-Touch Breakdown</p>
+        <div id="touchResults"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let touchCount = 0;
+const CHANNELS = ['email','linkedin','paid_ad','landing_page','sms','cold_call_script'];
+const CHANNEL_LABELS = {
+  email: 'Cold Email', linkedin: 'LinkedIn DM', paid_ad: 'Paid Ad',
+  landing_page: 'Landing Page', sms: 'SMS', cold_call_script: 'Cold Call Script'
+};
+
+function addTouch(channel='email', content='', label='') {
+  touchCount++;
+  const id = touchCount;
+  const div = document.createElement('div');
+  div.className = 'touch-card';
+  div.id = `touch-${id}`;
+  div.innerHTML = `
+    <div class="touch-card-header">
+      <span class="touch-num">STEP ${id}</span>
+      <input class="numi-input" style="flex:1;max-width:200px;font-size:12px" placeholder="Label (optional)" value="${escHtml(label)}" id="touch-label-${id}" />
+      <button class="touch-remove" onclick="removeTouch(${id})" title="Remove step">✕</button>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="numi-label">Channel</label>
+        <select class="numi-select" id="touch-channel-${id}">
+          ${CHANNELS.map(c => `<option value="${c}"${c===channel?' selected':''}>${CHANNEL_LABELS[c]}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label class="numi-label">Context <span class="numi-label-hint">(optional)</span></label>
+        <input class="numi-input" placeholder="Campaign goal, offer…" id="touch-context-${id}" />
+      </div>
+    </div>
+    <div class="field">
+      <label class="numi-label">Copy</label>
+      <textarea class="numi-textarea numi-textarea--mono" rows="4" placeholder="Paste the copy for this touch…" id="touch-content-${id}">${escHtml(content)}</textarea>
+    </div>
+  `;
+  document.getElementById('touchList').appendChild(div);
+}
+
+function removeTouch(id) {
+  const el = document.getElementById(`touch-${id}`);
+  if (el) el.remove();
+  renumberTouches();
+}
+
+function renumberTouches() {
+  const cards = document.querySelectorAll('.touch-card');
+  cards.forEach((card, i) => {
+    const badge = card.querySelector('.touch-num');
+    if (badge) badge.textContent = `STEP ${i + 1}`;
+  });
+}
+
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadLibraryICP(id) {
+  try {
+    const r = await fetch(`/library/icps/${id}`);
+    if (!r.ok) throw new Error('Not found');
+    const data = await r.json();
+    document.getElementById('funnelICP').value = JSON.stringify(data.profile, null, 2);
+  } catch(e) {
+    alert('Could not load ICP: ' + e.message);
+  }
+}
+
+function buildTouches() {
+  const cards = document.querySelectorAll('.touch-card');
+  const touches = [];
+  let step = 1;
+  for (const card of cards) {
+    const idStr = card.id.replace('touch-', '');
+    const content = document.getElementById(`touch-content-${idStr}`)?.value?.trim();
+    if (!content) continue;
+    touches.push({
+      step: step++,
+      channel: document.getElementById(`touch-channel-${idStr}`)?.value || 'email',
+      content,
+      label: document.getElementById(`touch-label-${idStr}`)?.value?.trim() || null,
+      context: document.getElementById(`touch-context-${idStr}`)?.value?.trim() || null,
+    });
+  }
+  return touches;
+}
+
+async function runSimulation() {
+  const icpRaw = document.getElementById('funnelICP').value.trim();
+  if (!icpRaw) { alert('Paste an ICP JSON first.'); return; }
+
+  let icp;
+  try { icp = JSON.parse(icpRaw); } catch(e) { alert('Invalid ICP JSON: ' + e.message); return; }
+
+  const touches = buildTouches();
+  if (touches.length === 0) { alert('Add at least one touch.'); return; }
+
+  const btn = document.getElementById('simulateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Simulating…';
+  document.getElementById('resultsSection').classList.add('hidden');
+
+  try {
+    const r = await fetch('/funnel', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        touches,
+        icp,
+        funnel_goal: document.getElementById('funnelGoal').value.trim() || null,
+      }),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      throw new Error(err.detail || r.statusText);
+    }
+    const data = await r.json();
+    renderResults(data);
+  } catch(e) {
+    alert('Simulation error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Simulate Funnel →';
+  }
+}
+
+function scoreColor(score) {
+  if (score >= 70) return 'var(--numi-green)';
+  if (score >= 45) return 'var(--numi-yellow)';
+  return 'var(--numi-red)';
+}
+
+function renderResults(data) {
+  // Summary
+  document.getElementById('funnelSummary').innerHTML = `
+    <div class="summary-stat">
+      <div class="summary-stat-val" style="color:${scoreColor(data.overall_funnel_score)}">${data.overall_funnel_score}</div>
+      <div class="summary-stat-lbl">Overall Funnel Score</div>
+      <div style="font-size:11px;color:var(--numi-text-muted);margin-top:2px">${data.overall_funnel_label}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="summary-stat-val">${data.projected_conversion_rate}%</div>
+      <div class="summary-stat-lbl">Projected Conversion</div>
+      <div style="font-size:11px;color:var(--numi-text-muted);margin-top:2px">end-of-funnel</div>
+    </div>
+    <div class="summary-stat">
+      <div class="summary-stat-val">${data.total_touches}</div>
+      <div class="summary-stat-lbl">Touches</div>
+      <div style="font-size:11px;color:var(--numi-text-muted);margin-top:2px">Best: Step ${data.best_touch} · Weakest: Step ${data.weakest_touch}</div>
+    </div>
+  `;
+
+  // Sequence insights
+  const ins = document.getElementById('sequenceInsights');
+  ins.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+      <div>
+        <p class="numi-card-label" style="color:var(--numi-green-hi)">Strengths</p>
+        <ul class="insight-list">${(data.sequence_strengths||[]).map(s=>`<li>${escHtml(s)}</li>`).join('')}</ul>
+      </div>
+      <div>
+        <p class="numi-card-label" style="color:var(--numi-red-hi)">Gaps</p>
+        <ul class="insight-list">${(data.sequence_gaps||[]).map(s=>`<li>${escHtml(s)}</li>`).join('')}</ul>
+      </div>
+      <div>
+        <p class="numi-card-label" style="color:var(--numi-accent-hi)">Recommendations</p>
+        <ul class="insight-list">${(data.sequence_recommendations||[]).map(s=>`<li>${escHtml(s)}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+
+  // Touch results
+  const tr = document.getElementById('touchResults');
+  tr.innerHTML = data.touches.map((t, i) => {
+    const fatiguePct = Math.round(t.fatigue_penalty * 100);
+    const fatigueBadge = fatiguePct > 0
+      ? `<span class="fatigue-badge">-${fatiguePct}% fatigue</span>`
+      : `<span class="fatigue-badge none">no fatigue</span>`;
+    const cumPct = Math.round(t.cumulative_conversion_probability * 100);
+    const detailId = `detail-${i}`;
+    const dimRows = Object.entries(t.dimension_scores||{}).map(([k,v])=>`
+      <div style="margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--numi-text-muted)">
+          <span>${k}</span><span style="font-family:var(--numi-font-mono)">${Math.round(v)}</span>
+        </div>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:${v}%;background:${scoreColor(v)}"></div></div>
+      </div>
+    `).join('');
+    return `
+      <div class="result-touch">
+        <div class="result-touch-header">
+          <span class="touch-num">STEP ${t.step}</span>
+          <span style="font-size:12px;font-weight:600;color:var(--numi-text)">${escHtml(t.label || CHANNEL_LABELS[t.channel] || t.channel)}</span>
+          <span style="font-size:11px;color:var(--numi-text-muted)">${CHANNEL_LABELS[t.channel] || t.channel}</span>
+          ${fatigueBadge}
+          <span style="margin-left:auto;font-family:var(--numi-font-mono);font-size:18px;font-weight:700;color:${scoreColor(t.poa_score)}">${t.poa_score}</span>
+        </div>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:${t.poa_score}%;background:${scoreColor(t.poa_score)}"></div></div>
+        <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--numi-text-muted)">
+          <span>Engagement: <strong style="color:var(--numi-text);font-family:var(--numi-font-mono)">${Math.round(t.engagement_probability*100)}%</strong></span>
+          <span>Cumulative conversion: <strong style="color:var(--numi-text);font-family:var(--numi-font-mono)">${cumPct}%</strong></span>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--numi-accent-hi);background:var(--numi-accent-subtle);border:1px solid var(--numi-accent-border);border-radius:6px;padding:8px 10px">
+          <strong>Key insight:</strong> ${escHtml(t.key_insight)}
+        </div>
+        <button class="toggle-detail" onclick="toggleDetail('${detailId}')">View dimension breakdown ↓</button>
+        <div class="touch-detail" id="${detailId}">
+          ${dimRows}
+          <div style="margin-top:10px;font-size:12px;color:var(--numi-text-sub)">${escHtml(t.scoring_detail?.overall_explanation||'')}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('resultsSection').classList.remove('hidden');
+  document.getElementById('resultsSection').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function toggleDetail(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+// Pre-load ICP from library navigation
+const _savedICP = localStorage.getItem('numi_icp_json');
+if (_savedICP) {
+  document.getElementById('funnelICP').value = _savedICP;
+  localStorage.removeItem('numi_icp_json');
+}
+
+// Prefill with a 3-step example sequence
+window.addEventListener('DOMContentLoaded', () => {
+  addTouch('email', 'Subject: Before you send your next 50 cold messages\n\nHey [Name],\n\nBuilding Numi - a tool that scores your outbound copy against a synthetic version of your ICP before you hit send.\n\nYou paste your message, describe your buyer, get a PoA score in 10 seconds: what\'s resonating, what\'s falling flat, what to rewrite.\n\nHappy to give you free access to run your current sequences through it. Would take 5 minutes.\n\nInterested?', 'Day 1 - Cold Email');
+  addTouch('linkedin', 'Hey [Name] - I\'m building Numi, a pre-flight simulator for outbound copy. Before loading a sequence, you run it through Numi and get a resonance score against your ICP. Worth a quick look? Connect?', 'Day 3 - LinkedIn Connect');
+  addTouch('email', 'Subject: Re: quick follow-up\n\nHey [Name],\n\nFollowing up in case my first note got buried. One line: Numi lets you test your cold email against a synthetic ICP before you send it - so you know your reply rate before you burn 500 contacts.\n\nFree to try. Takes 60 seconds.\n\n[link]', 'Day 7 - Follow-up Email');
+});
+</script>
+</body>
+</html>

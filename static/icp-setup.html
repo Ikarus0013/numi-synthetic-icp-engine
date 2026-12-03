@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - ICP Setup</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .container { max-width: 680px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 32px 0 24px; border-bottom: 1px solid var(--numi-border); display: flex; align-items: center; gap: 16px; }
+  .field { margin-bottom: 18px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+  .hint { font-size: 12px; color: var(--numi-text-muted); margin-top: 4px; }
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--numi-text-muted); margin: 28px 0 16px; }
+  .current-icp-banner { background: var(--numi-surface-2); border: 1px solid var(--numi-border); border-radius: 8px; padding: 14px 16px; margin-bottom: 24px; display: none; }
+  .current-icp-banner.visible { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+  .current-icp-label { font-size: 12px; color: var(--numi-text-muted); margin-bottom: 2px; }
+  .current-icp-name { font-size: 14px; font-weight: 600; color: var(--numi-text); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="numi-logo">🎯</div>
+    <div class="numi-logo-text">
+      <h1>Numi</h1>
+      <p>ICP Setup</p>
+    </div>
+    <div style="margin-left:auto">
+      <a href="/" class="numi-btn numi-btn--ghost numi-btn--sm">← Back to App</a>
+    </div>
+  </header>
+
+  <div style="padding: 28px 0">
+
+    <div class="current-icp-banner" id="currentBanner">
+      <div>
+        <div class="current-icp-label">Current ICP</div>
+        <div class="current-icp-name" id="currentIcpName"></div>
+      </div>
+      <span style="font-size:11px;color:var(--numi-green)">Active</span>
+    </div>
+
+    <div class="numi-card" style="margin-bottom:24px">
+      <p class="numi-card-label">Define Your ICP</p>
+      <p style="font-size:13px;color:var(--numi-text-sub);margin-bottom:20px;line-height:1.7">
+        Describe your ideal buyer once. Numi will generate a full persona profile and auto-load it every time you score copy — no re-entering required.
+      </p>
+
+      <div class="section-label">Who are you selling to?</div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="numi-label">Company stage</label>
+          <select id="companyStage" class="numi-select">
+            <option value="">Any stage</option>
+            <option value="bootstrap">Bootstrap / Pre-seed</option>
+            <option value="seed">Seed</option>
+            <option value="series_a">Series A</option>
+            <option value="series_b">Series B</option>
+            <option value="series_c">Series C+</option>
+            <option value="enterprise">Enterprise / Public</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="numi-label">Industry</label>
+          <input id="industry" class="numi-input" type="text" placeholder="e.g. B2B SaaS, FinTech" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="numi-label">Buyer titles <span class="numi-label-hint">(comma-separated)</span></label>
+        <input id="buyerTitles" class="numi-input" type="text" placeholder="e.g. Demand Gen Manager, VP Marketing, Head of Growth" />
+        <div class="hint">The job titles you're targeting — list your primary buyer first.</div>
+      </div>
+
+      <div class="section-label">What do they feel?</div>
+
+      <div class="field">
+        <label class="numi-label">Core pains <span class="numi-label-hint">(up to 3, comma-separated)</span></label>
+        <input id="corePains" class="numi-input" type="text" placeholder="e.g. campaigns launch on unvalidated messaging, wasted ad spend, slow feedback loops" />
+      </div>
+
+      <div class="field">
+        <label class="numi-label">Core fears <span class="numi-label-hint">(up to 3, comma-separated)</span></label>
+        <input id="coreFears" class="numi-input" type="text" placeholder="e.g. missing pipeline targets, being seen as a cost center, losing budget" />
+      </div>
+
+      <div class="section-label">How do they communicate?</div>
+
+      <div class="field">
+        <label class="numi-label">Vocabulary preferences <span class="numi-label-hint">(insider terms, comma-separated)</span></label>
+        <input id="vocabPrefs" class="numi-input" type="text" placeholder="e.g. pipeline velocity, ICP fit, CAC payback, GTM motion" />
+        <div class="hint">Words they use that signal insider credibility.</div>
+      </div>
+
+    </div>
+
+    <div id="setupError" class="numi-alert"></div>
+
+    <div class="numi-btn-row">
+      <button class="numi-btn numi-btn--primary" id="saveBtn" onclick="saveICP()">
+        <span class="numi-spinner"></span>
+        <span class="numi-btn-label">Generate & Save ICP</span>
+      </button>
+    </div>
+
+    <div id="saveResult" style="display:none; margin-top:28px">
+      <div class="numi-card numi-card--accent">
+        <p class="numi-card-label" style="color:var(--numi-green)">ICP Saved</p>
+        <div id="savedSummary"></div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <a href="/" class="numi-btn numi-btn--primary numi-btn--sm">Score Copy →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = '';
+
+async function loadCurrentICP() {
+  try {
+    const r = await fetch(API + '/icp');
+    if (r.ok) {
+      const icp = await r.json();
+      document.getElementById('currentBanner').classList.add('visible');
+      document.getElementById('currentIcpName').textContent = icp.name || 'Saved ICP';
+    }
+  } catch {}
+}
+
+async function saveICP() {
+  const btn    = document.getElementById('saveBtn');
+  const err    = document.getElementById('setupError');
+  const res    = document.getElementById('saveResult');
+  err.className = 'numi-alert';
+  res.style.display = 'none';
+
+  const companyStage = document.getElementById('companyStage').value;
+  const industry     = document.getElementById('industry').value.trim();
+  const buyerTitles  = document.getElementById('buyerTitles').value.trim();
+  const corePains    = document.getElementById('corePains').value.trim();
+  const coreFears    = document.getElementById('coreFears').value.trim();
+  const vocabPrefs   = document.getElementById('vocabPrefs').value.trim();
+
+  if (!buyerTitles) { showErr(err, 'Please enter at least one buyer title.'); return; }
+  if (!corePains)   { showErr(err, 'Please describe the core pains your buyer faces.'); return; }
+
+  // Build seed description for generator
+  const stagePart    = companyStage ? `at a ${companyStage.replace('_', ' ')} company` : '';
+  const industryPart = industry ? ` in ${industry}` : '';
+  const titleParts   = buyerTitles.split(',').map(t => t.trim()).filter(Boolean);
+  const painParts    = corePains.split(',').map(p => p.trim()).filter(Boolean);
+  const fearParts    = coreFears.split(',').map(f => f.trim()).filter(Boolean);
+  const vocabParts   = vocabPrefs.split(',').map(v => v.trim()).filter(Boolean);
+
+  const primaryTitle = titleParts[0] || 'B2B buyer';
+  const seed = [
+    `${primaryTitle}${stagePart}${industryPart}.`,
+    painParts.length ? `Key pain points: ${painParts.join('; ')}.` : '',
+    fearParts.length ? `Core fears: ${fearParts.join('; ')}.` : '',
+    vocabParts.length ? `Uses vocabulary like: ${vocabParts.join(', ')}.` : '',
+    titleParts.length > 1 ? `Also targets: ${titleParts.slice(1).join(', ')}.` : '',
+  ].filter(Boolean).join(' ');
+
+  setLoading(btn, true);
+
+  try {
+    // Step 1: generate full ICP persona from seed
+    const genBody = { seed_description: seed };
+    if (companyStage) genBody.company_stage = companyStage;
+    if (industry)     genBody.industry = industry;
+    if (titleParts[0]) genBody.role = titleParts[0];
+
+    const genR = await fetch(API + '/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(genBody),
+    });
+    if (!genR.ok) { const e = await genR.json(); throw new Error(e.detail || genR.statusText); }
+    const profile = await genR.json();
+
+    // Step 2: save to persistent ICP store
+    const saveR = await fetch(API + '/icp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(profile),
+    });
+    if (!saveR.ok) { const e = await saveR.json(); throw new Error(e.detail || saveR.statusText); }
+    const saved = await saveR.json();
+
+    // Show success summary
+    const env  = saved.environmental || {};
+    const ps   = saved.psychographic  || {};
+    document.getElementById('savedSummary').innerHTML = `
+      <div style="font-size:16px;font-weight:600;color:var(--numi-text);margin-bottom:8px">${saved.name || 'Saved'}</div>
+      ${saved.description ? `<div style="font-size:13px;color:var(--numi-text-sub);margin-bottom:12px">${saved.description}</div>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${env.role ? `<span class="numi-chip">${env.role}</span>` : ''}
+        ${env.industry ? `<span class="numi-chip">${env.industry}</span>` : ''}
+        ${env.team_size ? `<span class="numi-chip">${env.team_size} employees</span>` : ''}
+        ${env.load_level ? `<span class="numi-chip">load: ${env.load_level}</span>` : ''}
+      </div>
+      ${ps.pain_points && ps.pain_points.length ? `
+        <div style="margin-top:12px;font-size:12px;color:var(--numi-text-muted)">Pain points: ${ps.pain_points.slice(0,3).join(' · ')}</div>
+      ` : ''}
+    `;
+    res.style.display = 'block';
+    document.getElementById('currentBanner').classList.add('visible');
+    document.getElementById('currentIcpName').textContent = saved.name || 'Saved ICP';
+  } catch(e) { showErr(err, 'Error: ' + e.message); }
+  finally { setLoading(btn, false); }
+}
+
+function showErr(el, msg) { el.textContent = msg; el.className = 'numi-alert error'; }
+function setLoading(btn, on) {
+  btn.disabled = on;
+  if (on) btn.classList.add('numi-loading'); else btn.classList.remove('numi-loading');
+}
+
+loadCurrentICP();
+</script>
+</body>
+</html>

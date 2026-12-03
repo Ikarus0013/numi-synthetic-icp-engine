@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.cache/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.jev-cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment variables / secrets
+.env
+.env.*
+*.env
+secrets.json
+secrets.yaml
+*.service-account.json
+*-service-account.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code local config
+.claude/settings.local.json
+
+# Data / output files
+data/*.json
+data/*.csv
+data/*.db
+*.log
+
+# Screenshots
+screenshots/

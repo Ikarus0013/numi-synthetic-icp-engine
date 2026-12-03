@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - Weekly Digest</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .container { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 28px 0 22px;
+    border-bottom: 1px solid var(--numi-border);
+  }
+
+  main { padding: 36px 0 80px; }
+
+  .nav-links {
+    margin-left: auto;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .nav-link {
+    font-size: 12px; font-weight: 500;
+    color: var(--numi-text-muted);
+    text-decoration: none;
+    padding: 5px 12px;
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-md);
+    transition: all var(--numi-transition);
+  }
+  .nav-link:hover { color: var(--numi-text); border-color: var(--numi-border-strong); background: var(--numi-bg-raised); }
+  .nav-link.active { color: var(--numi-accent-hi); border-color: var(--numi-accent-border); background: var(--numi-accent-subtle); }
+
+  /* ── Top bar ── */
+  .top-bar {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 28px; gap: 16px; flex-wrap: wrap;
+  }
+  .top-bar-left h1 {
+    font-size: var(--numi-text-xl); font-weight: 700;
+    margin: 0 0 4px;
+  }
+  .top-bar-left p {
+    font-size: var(--numi-text-sm); color: var(--numi-text-muted); margin: 0;
+  }
+  .top-bar-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+  /* ── Empty / loading ── */
+  .empty-state {
+    text-align: center; padding: 64px 24px;
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    background: var(--numi-bg-raised);
+  }
+  .empty-state h2 { font-size: var(--numi-text-lg); margin: 0 0 8px; }
+  .empty-state p { font-size: var(--numi-text-sm); color: var(--numi-text-muted); margin: 0 0 24px; }
+
+  /* ── Digest layout ── */
+  #digest-view { display: none; }
+  #digest-view.visible { display: block; }
+
+  .digest-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+  }
+  .digest-week {
+    font-size: var(--numi-text-sm); font-weight: 600;
+    color: var(--numi-text-muted); text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .reviewed-badge {
+    font-size: 11px; font-weight: 600;
+    color: #16a34a; background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: var(--numi-radius-md);
+    padding: 3px 10px;
+  }
+
+  /* ── Progress bar ── */
+  .goal-card {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .goal-card-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .goal-card-top .label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--numi-text-muted); }
+  .goal-card-top .numbers { font-size: var(--numi-text-base); font-weight: 700; font-family: var(--numi-font-mono); }
+  .progress-bar-track {
+    height: 8px; background: var(--numi-bg-sunken); border-radius: 4px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: var(--numi-accent);
+    transition: width 0.6s ease;
+  }
+  .progress-bar-fill.on-track { background: #16a34a; }
+  .progress-bar-fill.behind { background: #dc2626; }
+  .goal-meta {
+    display: flex; gap: 16px; margin-top: 10px;
+    font-size: var(--numi-text-sm); color: var(--numi-text-muted);
+  }
+  .pace-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .pace-badge.on-track { color: #16a34a; background: #f0fdf4; border: 1px solid #bbf7d0; }
+  .pace-badge.behind { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; }
+
+  /* ── Stat grid ── */
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .stat-tile {
+    background: var(--numi-bg-raised); border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl); padding: 16px 18px;
+  }
+  .stat-tile .val {
+    display: block; font-size: 22px; font-weight: 700;
+    font-family: var(--numi-font-mono); color: var(--numi-accent-hi); line-height: 1.1;
+  }
+  .stat-tile .lbl {
+    display: block; font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--numi-text-muted); margin-top: 4px;
+  }
+
+  /* ── Channel table ── */
+  .section-card {
+    background: var(--numi-bg-raised); border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl); padding: 20px 24px; margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--numi-text-muted); margin: 0 0 14px;
+  }
+  table.ch-table { width: 100%; border-collapse: collapse; font-size: var(--numi-text-sm); }
+  table.ch-table th {
+    text-align: left; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--numi-text-muted); padding: 0 0 8px;
+    border-bottom: 1px solid var(--numi-border);
+  }
+  table.ch-table td {
+    padding: 8px 0; border-bottom: 1px solid var(--numi-border);
+    vertical-align: middle;
+  }
+  table.ch-table tr:last-child td { border-bottom: none; }
+  .ch-pill {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px;
+    background: var(--numi-bg-sunken); color: var(--numi-text-sub);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+
+  /* ── Performer cards ── */
+  .performer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 600px) { .performer-grid { grid-template-columns: 1fr; } }
+  .performer-card {
+    background: var(--numi-bg-raised); border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl); padding: 18px 20px;
+  }
+  .performer-card.top { border-color: #bbf7d0; background: #f0fdf4; }
+  .performer-card.worst { border-color: #fecaca; background: #fef2f2; }
+  .performer-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 8px;
+  }
+  .performer-card.top .performer-label { color: #16a34a; }
+  .performer-card.worst .performer-label { color: #dc2626; }
+  .performer-score {
+    font-size: 28px; font-weight: 700; font-family: var(--numi-font-mono);
+    line-height: 1; margin-bottom: 8px;
+  }
+  .performer-card.top .performer-score { color: #16a34a; }
+  .performer-card.worst .performer-score { color: #dc2626; }
+  .performer-snippet {
+    font-size: var(--numi-text-sm); color: var(--numi-text-sub);
+    line-height: 1.5; border-left: 2px solid var(--numi-border);
+    padding-left: 10px; margin-bottom: 6px;
+  }
+  .performer-perf { font-size: var(--numi-text-sm); color: var(--numi-text-muted); }
+
+  /* ── Narrative ── */
+  .narrative-card {
+    background: var(--numi-bg-raised); border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl); padding: 24px; margin-bottom: 16px;
+  }
+  .narrative-body {
+    font-size: var(--numi-text-base); line-height: 1.75; color: var(--numi-text);
+  }
+  .narrative-body h2, .narrative-body h3 {
+    font-size: var(--numi-text-base); font-weight: 700;
+    margin: 18px 0 6px; color: var(--numi-accent-hi);
+  }
+  .narrative-body p { margin: 0 0 10px; }
+  .narrative-body strong { font-weight: 700; color: var(--numi-accent-hi); }
+
+  /* ── Focus callout ── */
+  .focus-callout {
+    background: var(--numi-accent); color: #fff;
+    border-radius: var(--numi-radius-xl); padding: 20px 24px; margin-bottom: 16px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .focus-callout .icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .focus-callout .focus-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.7; margin-bottom: 4px; }
+  .focus-callout .focus-text { font-size: var(--numi-text-base); font-weight: 600; line-height: 1.45; }
+
+  /* ── Experiment backlog ── */
+  .backlog-list { list-style: none; padding: 0; margin: 0; }
+  .backlog-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--numi-border);
+    font-size: var(--numi-text-sm);
+  }
+  .backlog-item:last-child { border-bottom: none; }
+  .backlog-rank {
+    font-size: 10px; font-weight: 700; font-family: var(--numi-font-mono);
+    background: var(--numi-bg-sunken); border-radius: 4px;
+    padding: 2px 7px; flex-shrink: 0; color: var(--numi-text-muted);
+  }
+
+  /* ── Settings panel ── */
+  .settings-card {
+    background: var(--numi-bg-raised); border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl); padding: 20px 24px; margin-top: 32px;
+  }
+  .settings-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .settings-row:last-child { margin-bottom: 0; }
+  .settings-row label { font-size: var(--numi-text-sm); font-weight: 600; min-width: 120px; color: var(--numi-text-sub); }
+  .settings-row input[type="email"], .settings-row input[type="number"] {
+    flex: 1; padding: 7px 12px; font-size: var(--numi-text-sm);
+    border: 1px solid var(--numi-border); border-radius: var(--numi-radius-md);
+    background: var(--numi-bg); color: var(--numi-text);
+  }
+  .settings-row input:focus { outline: none; border-color: var(--numi-border-strong); }
+
+  .spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+    border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner-dark {
+    border-color: rgba(0,0,0,0.15); border-top-color: var(--numi-accent);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="28" height="28" rx="8" fill="#1a1a1a"/>
+      <circle cx="14" cy="14" r="6" stroke="white" stroke-width="1.5" fill="none"/>
+      <circle cx="14" cy="14" r="2.5" fill="white"/>
+    </svg>
+    <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em">Numi</span>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Score</a>
+      <a href="/campaign" class="nav-link">Simulate</a>
+      <a href="/calibration" class="nav-link">Calibration</a>
+      <a href="/portfolio" class="nav-link">Portfolio</a>
+      <a href="/digest" class="nav-link active">Digest</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <h1>Weekly GTM Digest</h1>
+        <p>Every Friday — a one-page summary of what happened, what worked, and what to focus on next week.</p>
+      </div>
+      <div class="top-bar-actions">
+        <button class="numi-btn numi-btn--ghost numi-btn--sm" id="settingsBtn" onclick="toggleSettings()">Settings</button>
+        <button class="numi-btn numi-btn--primary numi-btn--sm" id="generateBtn" onclick="generateDigest()">Generate now</button>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState">
+      <h2>No digest yet</h2>
+      <p>Score at least 3 pieces this week, then click Generate now.</p>
+      <button class="numi-btn numi-btn--primary" onclick="generateDigest()">Generate Digest</button>
+    </div>
+
+    <!-- Digest view -->
+    <div id="digest-view">
+
+      <div class="digest-header">
+        <span class="digest-week" id="digestWeek"></span>
+        <span class="reviewed-badge" id="reviewedBadge" style="display:none">Reviewed</span>
+      </div>
+
+      <!-- Goal progress -->
+      <div class="goal-card" id="goalSection" style="display:none">
+        <div class="goal-card-top">
+          <span class="label">Goal Progress</span>
+          <span class="numbers" id="goalNumbers">—</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="goalFill" style="width:0%"></div>
+        </div>
+        <div class="goal-meta">
+          <span id="goalDaysLeft"></span>
+          <span id="paceBadge" class="pace-badge"></span>
+        </div>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="stat-grid" id="statGrid"></div>
+
+      <!-- Performer cards -->
+      <div class="performer-grid" id="performerGrid"></div>
+
+      <!-- Channel table -->
+      <div class="section-card" id="channelSection">
+        <p class="section-title">Channel Activity This Week</p>
+        <table class="ch-table" id="channelTable">
+          <thead>
+            <tr>
+              <th>Channel</th>
+              <th>Scored</th>
+              <th>Published</th>
+              <th>Avg Score</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="channelBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Focus callout -->
+      <div class="focus-callout" id="focusCallout">
+        <div class="icon">→</div>
+        <div>
+          <div class="focus-label">Focus for Next Week</div>
+          <div class="focus-text" id="focusText"></div>
+        </div>
+      </div>
+
+      <!-- Narrative -->
+      <div class="narrative-card">
+        <p class="section-title">Full Digest</p>
+        <div class="narrative-body" id="narrativeBody"></div>
+      </div>
+
+      <!-- Experiment backlog -->
+      <div class="section-card" id="backlogSection">
+        <p class="section-title">Experiment Backlog Preview</p>
+        <ul class="backlog-list" id="backlogList"></ul>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;">
+        <button class="numi-btn numi-btn--primary numi-btn--sm" id="generateBtn2" onclick="generateDigest()">Regenerate</button>
+        <button class="numi-btn numi-btn--ghost numi-btn--sm" id="reviewBtn" onclick="markReviewed()">Mark as Reviewed</button>
+        <button class="numi-btn numi-btn--ghost numi-btn--sm" id="sendBtn" onclick="sendTestDigest()">Send Email</button>
+      </div>
+    </div>
+
+    <!-- Settings panel -->
+    <div class="settings-card" id="settingsPanel" style="display:none">
+      <p class="section-title">Email Delivery Settings</p>
+      <div class="settings-row">
+        <label>Email address</label>
+        <input type="email" id="settingsEmail" placeholder="you@example.com" />
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="saveSettings()">Save Settings</button>
+        <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="toggleSettings()">Cancel</button>
+      </div>
+      <p style="font-size:11px;color:var(--numi-text-muted);margin-top:10px;">
+        Digest is sent every Friday at 5pm if SMTP_HOST, SMTP_USER, and SMTP_PASS are configured in your environment.
+      </p>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let currentDigest = null;
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadLatest();
+  loadSettings();
+});
+
+async function loadLatest() {
+  try {
+    const res = await fetch('/digest/latest');
+    const data = await res.json();
+    if (data.digest) {
+      renderDigest(data.digest);
+    } else {
+      showEmpty();
+    }
+  } catch (e) {
+    showEmpty();
+  }
+}
+
+async function loadSettings() {
+  try {
+    const res = await fetch('/digest/settings');
+    const s = await res.json();
+    document.getElementById('settingsEmail').value = s.email || '';
+  } catch (e) {}
+}
+
+// ── Generate ──────────────────────────────────────────────────────────────────
+async function generateDigest() {
+  const btn = document.getElementById('generateBtn');
+  const btn2 = document.getElementById('generateBtn2');
+  setLoading([btn, btn2], true);
+
+  try {
+    const res = await fetch('/digest/generate', { method: 'POST' });
+    if (!res.ok) {
+      const err = await res.json();
+      alert(err.detail || 'Failed to generate digest.');
+      return;
+    }
+    const digest = await res.json();
+    renderDigest(digest);
+  } catch (e) {
+    alert('Network error. Is the server running?');
+  } finally {
+    setLoading([btn, btn2], false);
+  }
+}
+
+// ── Mark reviewed ─────────────────────────────────────────────────────────────
+async function markReviewed() {
+  const btn = document.getElementById('reviewBtn');
+  setLoading([btn], true, 'Marking...');
+  try {
+    const res = await fetch('/digest/reviewed', { method: 'POST' });
+    if (res.ok) {
+      const data = await res.json();
+      document.getElementById('reviewedBadge').style.display = '';
+      if (currentDigest) currentDigest.reviewed_at = data.reviewed_at;
+    }
+  } finally {
+    setLoading([btn], false);
+    btn.textContent = 'Reviewed';
+    btn.disabled = true;
+  }
+}
+
+// ── Send email ────────────────────────────────────────────────────────────────
+async function sendTestDigest() {
+  const btn = document.getElementById('sendBtn');
+  setLoading([btn], true, 'Sending...');
+  try {
+    const res = await fetch('/digest/send-test', { method: 'POST' });
+    const data = await res.json();
+    if (res.ok) {
+      alert(`Digest sent to ${data.to}`);
+    } else {
+      alert(data.detail || 'Send failed.');
+    }
+  } catch (e) {
+    alert('Network error.');
+  } finally {
+    setLoading([btn], false);
+  }
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+function toggleSettings() {
+  const panel = document.getElementById('settingsPanel');
+  panel.style.display = panel.style.display === 'none' ? '' : 'none';
+}
+
+async function saveSettings() {
+  const email = document.getElementById('settingsEmail').value.trim();
+  try {
+    const res = await fetch('/digest/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email || null }),
+    });
+    if (res.ok) {
+      document.getElementById('settingsPanel').style.display = 'none';
+    }
+  } catch (e) {}
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function renderDigest(digest) {
+  currentDigest = digest;
+  document.getElementById('emptyState').style.display = 'none';
+  const view = document.getElementById('digest-view');
+  view.classList.add('visible');
+
+  // Week label
+  document.getElementById('digestWeek').textContent = `Week of ${digest.week_of}`;
+
+  // Reviewed badge
+  if (digest.reviewed_at) {
+    document.getElementById('reviewedBadge').style.display = '';
+    const reviewBtn = document.getElementById('reviewBtn');
+    if (reviewBtn) { reviewBtn.textContent = 'Reviewed'; reviewBtn.disabled = true; }
+  }
+
+  // Goal progress
+  const gp = digest.goal_progress || {};
+  if (gp.metric && gp.target !== null) {
+    const goalSection = document.getElementById('goalSection');
+    goalSection.style.display = '';
+    document.getElementById('goalNumbers').textContent = `${gp.current} / ${gp.target} ${gp.metric}`;
+    const pct = Math.min(gp.pct_complete || 0, 100);
+    const fill = document.getElementById('goalFill');
+    fill.style.width = pct + '%';
+    fill.className = 'progress-bar-fill ' + (gp.on_track ? 'on-track' : 'behind');
+    document.getElementById('goalDaysLeft').textContent = `${gp.days_remaining} days remaining`;
+    const badge = document.getElementById('paceBadge');
+    badge.className = 'pace-badge ' + (gp.on_track ? 'on-track' : 'behind');
+    badge.textContent = gp.on_track ? '✓ On track' : '↓ Behind pace';
+  }
+
+  // Stat grid
+  const acc = digest.accuracy_update || {};
+  const ch = (digest.channel_activity?.per_channel || []);
+  const totalScored = ch.reduce((s, c) => s + (c.scored || 0), 0);
+  const totalPublished = ch.reduce((s, c) => s + (c.published || 0), 0);
+  const statGrid = document.getElementById('statGrid');
+  statGrid.innerHTML = '';
+  const stats = [
+    { val: totalScored, lbl: 'Pieces Scored' },
+    { val: totalPublished, lbl: 'Published' },
+    { val: acc.overall_pct !== null ? acc.overall_pct + '%' : '—', lbl: 'Prediction Accuracy' },
+    { val: acc.delta_from_last_week !== null ? (acc.delta_from_last_week >= 0 ? '+' : '') + acc.delta_from_last_week + '%' : '—', lbl: 'vs Last Week' },
+  ];
+  stats.forEach(s => {
+    statGrid.innerHTML += `<div class="stat-tile"><span class="val">${s.val ?? '—'}</span><span class="lbl">${s.lbl}</span></div>`;
+  });
+
+  // Performer cards
+  const grid = document.getElementById('performerGrid');
+  grid.innerHTML = '';
+  if (digest.top_performer) {
+    grid.innerHTML += buildPerformerCard(digest.top_performer, 'top', 'Top Performer');
+  }
+  if (digest.worst_performer) {
+    grid.innerHTML += buildPerformerCard(digest.worst_performer, 'worst', 'Lowest Scorer');
+  }
+
+  // Channel table
+  const tbody = document.getElementById('channelBody');
+  tbody.innerHTML = '';
+  ch.forEach(c => {
+    tbody.innerHTML += `<tr>
+      <td><span class="ch-pill">${c.channel}</span></td>
+      <td>${c.scored}</td>
+      <td>${c.published}</td>
+      <td>${c.avg_score !== null ? c.avg_score : '—'}</td>
+      <td>${c.accuracy !== null ? c.accuracy + '%' : '—'}</td>
+    </tr>`;
+  });
+  if (!ch.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--numi-text-muted);font-size:12px;padding:12px 0">No channel data this week.</td></tr>';
+  }
+
+  // Focus callout
+  if (digest.suggested_focus) {
+    document.getElementById('focusText').textContent = digest.suggested_focus;
+    document.getElementById('focusCallout').style.display = '';
+  } else {
+    document.getElementById('focusCallout').style.display = 'none';
+  }
+
+  // Narrative
+  document.getElementById('narrativeBody').innerHTML = markdownToHtml(digest.narrative_markdown || '');
+
+  // Backlog
+  const list = document.getElementById('backlogList');
+  const backlog = digest.experiment_backlog_preview || [];
+  list.innerHTML = '';
+  if (backlog.length) {
+    backlog.forEach((exp, i) => {
+      list.innerHTML += `<li class="backlog-item">
+        <span class="backlog-rank">#${i + 1}</span>
+        <span>${escapeHtml(exp.suggestion)}</span>
+      </li>`;
+    });
+  } else {
+    list.innerHTML = '<li style="font-size:12px;color:var(--numi-text-muted);padding:8px 0">No experiment suggestions — all channels are performing well.</li>';
+  }
+}
+
+function buildPerformerCard(p, type, label) {
+  const perf = p.actual_performance ? `<div class="performer-perf">${escapeHtml(p.actual_performance)}</div>` : '';
+  return `<div class="performer-card ${type}">
+    <div class="performer-label">${label}</div>
+    <div class="performer-score">${p.score ?? '—'}</div>
+    <div class="performer-snippet">"${escapeHtml(p.content_snippet || '')}"</div>
+    ${perf}
+  </div>`;
+}
+
+function showEmpty() {
+  document.getElementById('emptyState').style.display = '';
+  document.getElementById('digest-view').classList.remove('visible');
+}
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+function setLoading(btns, loading, loadingText) {
+  btns.forEach(btn => {
+    if (!btn) return;
+    if (loading) {
+      btn._originalText = btn.innerHTML;
+      btn.innerHTML = loadingText
+        ? loadingText
+        : `<span class="spinner"></span>`;
+      btn.disabled = true;
+    } else {
+      btn.innerHTML = btn._originalText || btn.innerHTML;
+      btn.disabled = false;
+    }
+  });
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function markdownToHtml(md) {
+  return md
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+    .replace(/\n{2,}/g, '</p><p>')
+    .replace(/^(?!<[hul])(.+)$/gm, (m) => m.startsWith('<') ? m : `<p>${m}</p>`)
+    .replace(/<p><\/p>/g, '');
+}
+</script>
+</body>
+</html>

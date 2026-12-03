@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - Experiment Backlog</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 28px 0 22px; border-bottom: 1px solid var(--numi-border);
+  }
+  main { padding: 36px 0 80px; }
+
+  .nav-links { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .nav-link {
+    font-size: 12px; font-weight: 500; color: var(--numi-text-muted);
+    text-decoration: none; padding: 5px 12px;
+    border: 1px solid var(--numi-border); border-radius: var(--numi-radius-md);
+    transition: all var(--numi-transition);
+  }
+  .nav-link:hover { color: var(--numi-text); border-color: var(--numi-border-strong); background: var(--numi-bg-raised); }
+  .nav-link.active { color: var(--numi-accent-hi); border-color: var(--numi-accent-border); background: var(--numi-accent-subtle); }
+
+  .top-bar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; gap: 16px; flex-wrap: wrap; }
+  .top-bar-left h1 { font-size: var(--numi-text-xl); font-weight: 700; margin: 0 0 4px; }
+  .top-bar-left p { font-size: var(--numi-text-sm); color: var(--numi-text-muted); margin: 0; }
+  .top-bar-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+  /* Filter tabs */
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .filter-tab {
+    font-size: 11px; font-weight: 600; padding: 4px 12px;
+    border: 1px solid var(--numi-border); border-radius: 20px;
+    background: none; cursor: pointer; color: var(--numi-text-muted);
+    transition: all var(--numi-transition);
+  }
+  .filter-tab:hover { color: var(--numi-text); border-color: var(--numi-border-strong); }
+  .filter-tab.active { color: var(--numi-accent-hi); background: var(--numi-accent-subtle); border-color: var(--numi-accent-border); }
+
+  /* Experiment card */
+  .exp-card {
+    background: var(--numi-bg-raised); border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl); padding: 20px 24px; margin-bottom: 12px;
+    transition: border-color var(--numi-transition);
+  }
+  .exp-card:hover { border-color: var(--numi-border-strong); }
+  .exp-card.pinned { border-color: var(--numi-accent-border); background: var(--numi-accent-subtle); }
+  .exp-card.dismissed { opacity: 0.45; }
+
+  .exp-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+  .exp-rank {
+    font-size: 10px; font-weight: 700; font-family: var(--numi-font-mono);
+    background: var(--numi-bg-sunken); border-radius: 4px;
+    padding: 3px 8px; flex-shrink: 0; color: var(--numi-text-muted); margin-top: 2px;
+  }
+  .exp-hypothesis { font-size: var(--numi-text-base); font-weight: 600; color: var(--numi-accent-hi); line-height: 1.45; flex: 1; }
+
+  .exp-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; padding-left: 32px; }
+  .badge {
+    font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .badge-impact-high { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+  .badge-impact-medium { background: #fef9c3; color: #854d0e; border: 1px solid #fde68a; }
+  .badge-impact-low { background: var(--numi-bg-sunken); color: var(--numi-text-muted); border: 1px solid var(--numi-border); }
+  .badge-channel { background: var(--numi-bg-sunken); color: var(--numi-text-sub); border: 1px solid var(--numi-border); }
+  .badge-stage { background: var(--numi-bg-sunken); color: var(--numi-text-sub); border: 1px solid var(--numi-border); }
+  .badge-emotion { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+
+  .exp-rationale { font-size: var(--numi-text-sm); color: var(--numi-text-sub); line-height: 1.55; padding-left: 32px; margin-bottom: 10px; }
+  .exp-based-on {
+    font-size: var(--numi-text-sm); color: var(--numi-text-muted);
+    background: var(--numi-bg-overlay); border-radius: var(--numi-radius-md);
+    padding: 8px 12px; margin-left: 32px; margin-bottom: 12px;
+    border-left: 3px solid var(--numi-border-strong);
+  }
+  .exp-based-on .label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--numi-text-muted); display: block; margin-bottom: 2px; }
+
+  .exp-actions { display: flex; gap: 8px; padding-left: 32px; flex-wrap: wrap; }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center; padding: 64px 24px;
+    border: 1px solid var(--numi-border); border-radius: var(--numi-radius-xl);
+    background: var(--numi-bg-raised);
+  }
+  .empty-state h2 { font-size: var(--numi-text-lg); margin: 0 0 8px; }
+  .empty-state p { font-size: var(--numi-text-sm); color: var(--numi-text-muted); margin: 0 0 24px; }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="8" fill="#1a1a1a"/>
+      <circle cx="14" cy="14" r="6" stroke="white" stroke-width="1.5" fill="none"/>
+      <circle cx="14" cy="14" r="2.5" fill="white"/>
+    </svg>
+    <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em">Numi</span>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Score</a>
+      <a href="/campaign" class="nav-link">Simulate</a>
+      <a href="/calibration" class="nav-link">Calibration</a>
+      <a href="/portfolio" class="nav-link">Portfolio</a>
+      <a href="/experiments" class="nav-link active">Experiments</a>
+      <a href="/digest" class="nav-link">Digest</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <h1>Experiment Backlog</h1>
+        <p>Numi suggests what to try next, grounded in your actual data.</p>
+      </div>
+      <div class="top-bar-actions">
+        <button class="numi-btn numi-btn--primary numi-btn--sm" id="refreshBtn" onclick="refreshSuggestions()">Refresh suggestions</button>
+      </div>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="setFilter('suggested', this)">Suggested</button>
+      <button class="filter-tab" onclick="setFilter('in_progress', this)">In Progress</button>
+      <button class="filter-tab" onclick="setFilter('done', this)">Done</button>
+      <button class="filter-tab" onclick="setFilter('dismissed', this)">Dismissed</button>
+      <button class="filter-tab" onclick="setFilter(null, this)">All</button>
+    </div>
+
+    <div id="experimentList"></div>
+  </main>
+</div>
+
+<script>
+let currentFilter = 'suggested';
+let allExperiments = [];
+
+window.addEventListener('DOMContentLoaded', () => loadExperiments());
+
+function setFilter(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderExperiments();
+}
+
+async function loadExperiments() {
+  try {
+    const res = await fetch('/experiments');
+    const data = await res.json();
+    allExperiments = data.experiments || [];
+    renderExperiments();
+  } catch (e) {
+    renderEmpty('Could not load experiments.');
+  }
+}
+
+async function refreshSuggestions() {
+  const btn = document.getElementById('refreshBtn');
+  btn._orig = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> Generating...';
+  btn.disabled = true;
+  try {
+    const res = await fetch('/experiments/suggest', { method: 'POST' });
+    if (!res.ok) {
+      const err = await res.json();
+      alert(err.detail || 'Failed to generate suggestions.');
+      return;
+    }
+    await loadExperiments();
+    // Switch to suggested tab
+    const tabs = document.querySelectorAll('.filter-tab');
+    tabs.forEach(t => t.classList.remove('active'));
+    tabs[0].classList.add('active');
+    currentFilter = 'suggested';
+  } catch (e) {
+    alert('Network error.');
+  } finally {
+    btn.innerHTML = btn._orig;
+    btn.disabled = false;
+  }
+}
+
+async function updateExp(id, updates) {
+  try {
+    await fetch(`/experiments/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    await loadExperiments();
+  } catch (e) {}
+}
+
+function renderExperiments() {
+  const list = document.getElementById('experimentList');
+  let exps = allExperiments;
+  if (currentFilter) {
+    exps = exps.filter(e => e.status === currentFilter);
+  }
+  // Pinned first
+  exps = [...exps.filter(e => e.pinned), ...exps.filter(e => !e.pinned)];
+
+  if (!exps.length) {
+    renderEmpty(currentFilter === 'suggested'
+      ? 'No suggestions yet. Click "Refresh suggestions" to generate your first experiment backlog.'
+      : `No ${currentFilter} experiments.`);
+    return;
+  }
+
+  list.innerHTML = exps.map((exp, i) => buildCard(exp, i + 1)).join('');
+}
+
+function renderEmpty(msg) {
+  document.getElementById('experimentList').innerHTML = `
+    <div class="empty-state">
+      <h2>Nothing here yet</h2>
+      <p>${msg}</p>
+      <button class="numi-btn numi-btn--primary" onclick="refreshSuggestions()">Generate Suggestions</button>
+    </div>`;
+}
+
+function buildCard(exp, rank) {
+  const impact = exp.projected_impact || 'medium';
+  const impactClass = `badge-impact-${impact}`;
+  const isPinned = exp.pinned;
+  const isDismissed = exp.status === 'dismissed';
+
+  const actions = buildActions(exp);
+
+  return `<div class="exp-card${isPinned ? ' pinned' : ''}${isDismissed ? ' dismissed' : ''}" id="exp-${exp.id}">
+    <div class="exp-header">
+      <span class="exp-rank">#${rank}${isPinned ? ' 📌' : ''}</span>
+      <span class="exp-hypothesis">${escapeHtml(exp.hypothesis)}</span>
+    </div>
+    <div class="exp-badges">
+      <span class="badge ${impactClass}">${impact} impact</span>
+      ${exp.channel ? `<span class="badge badge-channel">${exp.channel}</span>` : ''}
+      ${exp.funnel_stage ? `<span class="badge badge-stage">${exp.funnel_stage}</span>` : ''}
+      ${exp.target_emotion ? `<span class="badge badge-emotion">${exp.target_emotion}</span>` : ''}
+    </div>
+    ${exp.rationale ? `<div class="exp-rationale">${escapeHtml(exp.rationale)}</div>` : ''}
+    ${exp.based_on ? `<div class="exp-based-on"><span class="label">Based on</span>${escapeHtml(exp.based_on)}</div>` : ''}
+    <div class="exp-actions">${actions}</div>
+  </div>`;
+}
+
+function buildActions(exp) {
+  const id = exp.id;
+  const status = exp.status;
+  const pinned = exp.pinned;
+
+  let btns = '';
+
+  if (status === 'suggested' || status === 'in_progress') {
+    btns += `<button class="numi-btn numi-btn--primary numi-btn--sm" onclick="startExp('${id}', '${exp.channel}', '${exp.content_type}', '${exp.target_emotion}')">Start this experiment →</button>`;
+  }
+  if (status !== 'done' && status !== 'dismissed') {
+    btns += `<button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="markDone('${id}')">${status === 'in_progress' ? 'Mark done' : 'Done'}</button>`;
+    btns += `<button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="dismissExp('${id}')">Dismiss</button>`;
+    btns += `<button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="togglePin('${id}', ${pinned})">${pinned ? 'Unpin' : 'Save for later'}</button>`;
+  }
+  if (status === 'dismissed') {
+    btns += `<button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="restoreExp('${id}')">Restore</button>`;
+  }
+
+  return btns;
+}
+
+function startExp(id, channel, contentType, emotion) {
+  updateExp(id, { status: 'in_progress' });
+  // Navigate to scorer pre-filled with channel
+  const params = new URLSearchParams({ channel: channel || '', tab: 'score' });
+  window.location.href = '/?' + params.toString();
+}
+
+function markDone(id) { updateExp(id, { status: 'done' }); }
+function dismissExp(id) { updateExp(id, { status: 'dismissed' }); }
+function restoreExp(id) { updateExp(id, { status: 'suggested' }); }
+function togglePin(id, pinned) { updateExp(id, { pinned: !pinned }); }
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>

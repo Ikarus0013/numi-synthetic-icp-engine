@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - Integrations</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .container { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 28px 0 22px; border-bottom: 1px solid var(--numi-border);
+  }
+  main { padding: 36px 0 80px; }
+  .nav-links { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .nav-link {
+    font-size: 12px; font-weight: 500; color: var(--numi-text-muted);
+    text-decoration: none; padding: 5px 12px;
+    border: 1px solid var(--numi-border); border-radius: var(--numi-radius-md);
+    transition: all var(--numi-transition);
+  }
+  .nav-link:hover { color: var(--numi-text); border-color: var(--numi-border-strong); background: var(--numi-bg-raised); }
+  .nav-link.active { color: var(--numi-accent-hi); border-color: var(--numi-accent-border); background: var(--numi-accent-subtle); }
+
+  h1 { font-size: var(--numi-text-xl); font-weight: 700; margin: 0 0 6px; }
+  .subtitle { font-size: var(--numi-text-sm); color: var(--numi-text-muted); margin: 0 0 32px; }
+
+  .integration-card {
+    background: var(--numi-bg-raised); border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl); padding: 22px 24px; margin-bottom: 14px;
+    display: flex; align-items: flex-start; gap: 18px;
+  }
+  .integration-logo {
+    width: 42px; height: 42px; border-radius: var(--numi-radius-md);
+    background: var(--numi-bg-overlay); display: flex; align-items: center;
+    justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .integration-body { flex: 1; }
+  .integration-name { font-size: var(--numi-text-base); font-weight: 700; margin: 0 0 3px; }
+  .integration-desc { font-size: var(--numi-text-sm); color: var(--numi-text-muted); margin: 0 0 12px; line-height: 1.5; }
+  .integration-actions { display: flex; gap: 8px; align-items: center; }
+  .status-dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 1px;
+  }
+  .status-dot.connected { background: #16a34a; }
+  .status-dot.disconnected { background: var(--numi-border-strong); }
+  .status-label { font-size: 11px; font-weight: 600; color: var(--numi-text-muted); }
+  .status-label.connected { color: #16a34a; }
+
+  .section-title {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--numi-text-muted); margin: 24px 0 10px;
+  }
+
+  .info-row { font-size: var(--numi-text-sm); color: var(--numi-text-muted); margin-bottom: 4px; }
+  .info-row strong { color: var(--numi-text-sub); font-weight: 600; }
+
+  .setup-steps {
+    font-size: var(--numi-text-sm); color: var(--numi-text-sub);
+    background: var(--numi-bg-overlay); border-radius: var(--numi-radius-md);
+    padding: 12px 16px; margin-top: 10px; line-height: 1.7;
+  }
+  .setup-steps ol { margin: 0; padding-left: 18px; }
+  .setup-steps code {
+    font-family: var(--numi-font-mono); font-size: 11px;
+    background: var(--numi-bg-sunken); padding: 1px 5px; border-radius: 3px;
+  }
+
+  .spinner {
+    display: inline-block; width: 12px; height: 12px;
+    border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="8" fill="#1a1a1a"/>
+      <circle cx="14" cy="14" r="6" stroke="white" stroke-width="1.5" fill="none"/>
+      <circle cx="14" cy="14" r="2.5" fill="white"/>
+    </svg>
+    <span style="font-weight:700;font-size:16px;letter-spacing:-0.02em">Numi</span>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Score</a>
+      <a href="/campaign" class="nav-link">Simulate</a>
+      <a href="/calibration" class="nav-link">Calibration</a>
+      <a href="/portfolio" class="nav-link">Portfolio</a>
+      <a href="/integrations" class="nav-link active">Integrations</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Integrations</h1>
+    <p class="subtitle">Connect your tools to close the feedback loop — import outcomes, export ICPs, trigger sends.</p>
+
+    <p class="section-title">CRM & Email</p>
+
+    <!-- HubSpot -->
+    <div class="integration-card">
+      <div class="integration-logo">🟠</div>
+      <div class="integration-body">
+        <div class="integration-name">HubSpot</div>
+        <div class="integration-desc">
+          Import email sequence performance (open rate, reply rate) → auto-populate Numi outcome records.
+          Trigger sequence enrollments directly from Numi's funnel score view.
+        </div>
+        <div class="integration-actions">
+          <span class="status-dot" id="hs-dot"></span>
+          <span class="status-label" id="hs-status">Checking…</span>
+        </div>
+        <div id="hs-connected-info" style="display:none;margin-top:10px">
+          <div class="info-row" id="hs-account"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="syncHubSpot()">Sync Now</button>
+            <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="disconnectHubSpot()">Disconnect</button>
+          </div>
+          <div id="hs-sync-result" style="font-size:12px;color:var(--numi-text-muted);margin-top:8px"></div>
+        </div>
+        <div id="hs-disconnected-info" style="display:none;margin-top:10px">
+          <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="connectHubSpot()" id="hs-connect-btn">Connect HubSpot</button>
+          <div class="setup-steps" style="margin-top:12px">
+            <strong>One-time setup required:</strong>
+            <ol>
+              <li>Create a HubSpot developer app at <code>app.hubspot.com/developer</code></li>
+              <li>Set redirect URL to <code>http://localhost:8000/auth/hubspot/callback</code></li>
+              <li>Set env vars: <code>HUBSPOT_CLIENT_ID</code> and <code>HUBSPOT_CLIENT_SECRET</code></li>
+              <li>Restart the server, then click "Connect HubSpot" above</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LinkedIn -->
+    <div class="integration-card">
+      <div class="integration-logo">🔵</div>
+      <div class="integration-body">
+        <div class="integration-name">LinkedIn</div>
+        <div class="integration-desc">
+          Publish scored content directly to LinkedIn. Import post analytics (impressions, likes, comments)
+          back into Numi history to close the feedback loop.
+        </div>
+        <div class="integration-actions">
+          <span class="status-dot" id="li-dot"></span>
+          <span class="status-label" id="li-status">Checking…</span>
+        </div>
+        <div id="li-connected-info" style="display:none;margin-top:10px">
+          <div class="info-row" id="li-account"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="syncLinkedIn()">Sync Analytics</button>
+            <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="disconnectLinkedIn()">Disconnect</button>
+          </div>
+          <div id="li-sync-result" style="font-size:12px;color:var(--numi-text-muted);margin-top:8px"></div>
+        </div>
+        <div id="li-disconnected-info" style="display:none;margin-top:10px">
+          <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="connectLinkedIn()">Connect LinkedIn</button>
+          <div class="setup-steps" style="margin-top:12px">
+            <strong>One-time setup required:</strong>
+            <ol>
+              <li>Create a LinkedIn OAuth app at <code>developer.linkedin.com</code></li>
+              <li>Add redirect URL <code>http://localhost:8000/auth/linkedin/callback</code></li>
+              <li>Request scopes: <code>w_member_social</code> and <code>r_liteprofile</code></li>
+              <li>Set env vars: <code>LINKEDIN_CLIENT_ID</code> and <code>LINKEDIN_CLIENT_SECRET</code></li>
+              <li>Restart the server, then click "Connect LinkedIn" above</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">Export</p>
+
+    <!-- HubSpot export (already exists) -->
+    <div class="integration-card">
+      <div class="integration-logo">📤</div>
+      <div class="integration-body">
+        <div class="integration-name">ICP Export — HubSpot, Outreach, Apollo</div>
+        <div class="integration-desc">
+          Export any saved ICP as custom contact properties for HubSpot, Outreach prospect fields, or an Apollo persona.
+          Use from the ICP Library view.
+        </div>
+        <div class="integration-actions">
+          <span class="status-dot connected"></span>
+          <span class="status-label connected">Available</span>
+          <a href="/library" class="numi-btn numi-btn--ghost numi-btn--sm" style="margin-left:8px">Open ICP Library →</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">Analytics</p>
+
+    <!-- GA4 / GSC -->
+    <div class="integration-card">
+      <div class="integration-logo">📊</div>
+      <div class="integration-body">
+        <div class="integration-name">Google Analytics 4 + Search Console</div>
+        <div class="integration-desc">
+          Track landing page performance and organic search visibility.
+          Requires GA4 Measurement ID and Search Console verification code.
+        </div>
+        <div class="integration-actions">
+          <span class="status-dot disconnected"></span>
+          <span class="status-label">Waiting for credentials</span>
+        </div>
+        <div style="font-size:12px;color:var(--numi-text-muted);margin-top:6px">
+          Provide <code>GA4 Measurement ID</code> and <code>Search Console verification TXT</code> to complete setup.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  checkHubSpotStatus();
+  checkLinkedInStatus();
+});
+
+async function checkHubSpotStatus() {
+  try {
+    const res = await fetch('/integrations/hubspot/status');
+    const data = await res.json();
+    if (data.connected) {
+      document.getElementById('hs-dot').className = 'status-dot connected';
+      document.getElementById('hs-status').textContent = 'Connected';
+      document.getElementById('hs-status').className = 'status-label connected';
+      document.getElementById('hs-connected-info').style.display = '';
+      document.getElementById('hs-disconnected-info').style.display = 'none';
+      if (data.hub_domain || data.user) {
+        document.getElementById('hs-account').innerHTML =
+          `<strong>Account:</strong> ${data.hub_domain || ''} ${data.user ? '('+data.user+')' : ''}`;
+      }
+    } else {
+      document.getElementById('hs-dot').className = 'status-dot disconnected';
+      document.getElementById('hs-status').textContent = 'Not connected';
+      document.getElementById('hs-connected-info').style.display = 'none';
+      document.getElementById('hs-disconnected-info').style.display = '';
+    }
+  } catch (e) {
+    document.getElementById('hs-status').textContent = 'Status unavailable';
+  }
+}
+
+function connectHubSpot() {
+  const win = window.open('/auth/hubspot', 'hubspot_auth', 'width=600,height=700');
+  window.addEventListener('message', (e) => {
+    if (e.data === 'hubspot_connected') {
+      win && win.close();
+      checkHubSpotStatus();
+    }
+  }, { once: true });
+}
+
+async function syncHubSpot() {
+  const result = document.getElementById('hs-sync-result');
+  result.textContent = 'Syncing…';
+  try {
+    const res = await fetch('/integrations/hubspot/sync', { method: 'POST' });
+    const data = await res.json();
+    if (res.ok) {
+      result.textContent = `Synced ${data.emails_processed} emails, updated ${data.history_records_updated} history records.`;
+    } else {
+      result.textContent = data.detail || 'Sync failed.';
+    }
+  } catch (e) {
+    result.textContent = 'Network error.';
+  }
+}
+
+async function disconnectHubSpot() {
+  if (!confirm('Disconnect HubSpot? This removes your stored token.')) return;
+  await fetch('/integrations/hubspot/disconnect', { method: 'DELETE' });
+  checkHubSpotStatus();
+}
+
+async function checkLinkedInStatus() {
+  try {
+    const res = await fetch('/integrations/linkedin/status');
+    const data = await res.json();
+    if (data.connected) {
+      document.getElementById('li-dot').className = 'status-dot connected';
+      document.getElementById('li-status').textContent = 'Connected';
+      document.getElementById('li-status').className = 'status-label connected';
+      document.getElementById('li-connected-info').style.display = '';
+      document.getElementById('li-disconnected-info').style.display = 'none';
+      if (data.name) {
+        document.getElementById('li-account').innerHTML = `<strong>Account:</strong> ${data.name}`;
+      }
+    } else {
+      document.getElementById('li-dot').className = 'status-dot disconnected';
+      document.getElementById('li-status').textContent = 'Not connected';
+      document.getElementById('li-connected-info').style.display = 'none';
+      document.getElementById('li-disconnected-info').style.display = '';
+    }
+  } catch (e) {
+    document.getElementById('li-status').textContent = 'Status unavailable';
+  }
+}
+
+function connectLinkedIn() {
+  const win = window.open('/auth/linkedin', 'linkedin_auth', 'width=600,height=700');
+  window.addEventListener('message', (e) => {
+    if (e.data === 'linkedin_connected') {
+      win && win.close();
+      checkLinkedInStatus();
+    }
+  }, { once: true });
+}
+
+async function syncLinkedIn() {
+  const result = document.getElementById('li-sync-result');
+  result.textContent = 'Syncing…';
+  try {
+    const res = await fetch('/integrations/linkedin/sync', { method: 'POST' });
+    const data = await res.json();
+    if (res.ok) {
+      result.textContent = `Updated ${data.posts_updated} post records with analytics.`;
+    } else {
+      result.textContent = data.detail || 'Sync failed.';
+    }
+  } catch (e) {
+    result.textContent = 'Network error.';
+  }
+}
+
+async function disconnectLinkedIn() {
+  if (!confirm('Disconnect LinkedIn? This removes your stored token.')) return;
+  await fetch('/integrations/linkedin/disconnect', { method: 'DELETE' });
+  checkLinkedInStatus();
+}
+</script>
+</body>
+</html>

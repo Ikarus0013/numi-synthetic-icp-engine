@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - ICP Engine</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .page { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 0 20px;
+    border-bottom: 1px solid var(--numi-border);
+  }
+  .app-header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  /* ICP status bar */
+  .icp-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    margin: 20px 0 0;
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border-mid);
+    border-radius: 8px;
+  }
+  .icp-bar-prefix {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--numi-text-muted);
+    white-space: nowrap;
+  }
+  .icp-bar-name {
+    font-family: var(--numi-font-mono);
+    font-size: 13px;
+    color: var(--numi-text);
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .icp-bar-name--empty { color: var(--numi-text-muted); font-weight: 400; }
+  .icp-bar-edit {
+    background: none;
+    border: none;
+    color: var(--numi-blue);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 4px;
+    font-family: var(--numi-font);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .icp-bar-edit:hover { text-decoration: underline; }
+
+  /* Goal widget */
+  .goal-widget {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    margin: 10px 0 0;
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border-mid);
+    border-radius: 8px;
+  }
+  .goal-widget-left { flex: 1; min-width: 0; }
+  .goal-widget-meta { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+  .goal-widget-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--numi-text-muted); }
+  .goal-widget-value { font-family: var(--numi-font-mono); font-size: 13px; font-weight: 700; color: var(--numi-text); }
+  .goal-widget-sub { font-size: 11px; color: var(--numi-text-muted); }
+  .goal-progress-track { height: 4px; background: var(--numi-border); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+  .goal-progress-fill { height: 100%; background: var(--numi-blue); border-radius: 2px; transition: width 0.4s ease; }
+  .goal-widget-edit { background: none; border: none; color: var(--numi-blue); font-size: 12px; cursor: pointer; font-family: var(--numi-font); white-space: nowrap; flex-shrink: 0; }
+  .goal-widget-edit:hover { text-decoration: underline; }
+  .goal-widget--empty { color: var(--numi-text-muted); font-size: 13px; }
+
+  /* Goal modal */
+  .goal-modal-field { margin-bottom: 14px; }
+  .goal-modal-field label { display: block; font-size: 12px; color: var(--numi-text-muted); margin-bottom: 4px; }
+  .goal-modal-field input, .goal-modal-field select { width: 100%; box-sizing: border-box; }
+  .goal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .goal-row { grid-template-columns: 1fr; } }
+
+  /* Score area */
+  .score-area { margin-top: 20px; }
+  .score-area textarea { width: 100%; height: 140px; resize: vertical; box-sizing: border-box; }
+  .score-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .score-controls .score-btn-wrap { margin-left: auto; }
+  .score-error { margin-top: 10px; }
+
+  /* Result panel */
+  .result-panel { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--numi-border); }
+  .result-hero { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+  .result-meta { flex: 1; }
+  .result-meta h2 { font-size: 16px; font-weight: 600; margin: 0 0 6px; color: var(--numi-text); }
+  .result-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .verdict {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: var(--numi-bg-overlay);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--numi-text-sub);
+    line-height: 1.7;
+  }
+  .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .insight-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 580px) {
+    .dim-grid { grid-template-columns: 1fr; }
+    .insight-row { grid-template-columns: 1fr; }
+  }
+
+  /* History strip */
+  .history-strip { margin-top: 40px; border-top: 1px solid var(--numi-border); padding-top: 16px; }
+  .history-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .history-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--numi-text-muted);
+    flex-shrink: 0;
+  }
+  /* Channel filter tabs */
+  .history-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .history-tab {
+    font-family: var(--numi-font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--numi-border);
+    background: none;
+    color: var(--numi-text-muted);
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+    font-family: var(--numi-font);
+  }
+  .history-tab:hover { background: var(--numi-bg-raised); color: var(--numi-text); }
+  .history-tab.active { background: var(--numi-bg-sunken); border-color: var(--numi-border-mid); color: var(--numi-text); font-weight: 600; }
+
+  .history-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .history-row:hover { background: var(--numi-bg-raised); border-color: var(--numi-border); }
+  .history-channel {
+    font-family: var(--numi-font-mono);
+    font-size: 10px;
+    color: var(--numi-text-muted);
+    background: var(--numi-bg-sunken);
+    padding: 2px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: 80px;
+    text-align: center;
+  }
+  .history-preview {
+    font-size: 13px;
+    color: var(--numi-text-sub);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .history-score { font-family: var(--numi-font-mono); font-size: 13px; font-weight: 700; flex-shrink: 0; width: 44px; text-align: right; }
+  .history-time { font-size: 11px; color: var(--numi-text-muted); flex-shrink: 0; width: 56px; text-align: right; }
+  .history-expanded {
+    display: none;
+    padding: 14px 14px 16px;
+    border: 1px solid var(--numi-border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background: var(--numi-bg-raised);
+  }
+  .history-row.open { border-color: var(--numi-border); border-radius: 6px 6px 0 0; background: var(--numi-bg-raised); }
+  .history-row.open + .history-expanded { display: block; }
+  .history-expanded-content {
+    font-size: 12px;
+    color: var(--numi-text-sub);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    font-family: var(--numi-font-mono);
+    background: var(--numi-bg-overlay);
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+  .history-expanded-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  @media (max-width: 480px) { .history-expanded-dims { grid-template-columns: 1fr; } }
+  .history-dim-item { font-size: 11px; color: var(--numi-text-sub); }
+  .history-dim-name { color: var(--numi-text-muted); margin-right: 4px; }
+  .history-expanded-verdict { font-size: 12px; color: var(--numi-text-muted); line-height: 1.6; margin-bottom: 10px; }
+  .history-reload-btn {
+    font-size: 11px;
+    font-family: var(--numi-font);
+    color: var(--numi-blue);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .history-reload-btn:hover { text-decoration: underline; }
+
+  /* Load more */
+  .history-load-more {
+    text-align: center;
+    margin-top: 8px;
+  }
+  .history-load-more button {
+    font-family: var(--numi-font);
+    font-size: 12px;
+    color: var(--numi-blue);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .history-load-more button:hover { text-decoration: underline; }
+  .history-empty { font-size: 13px; color: var(--numi-text-muted); padding: 8px 0; }
+
+  /* Outcome UI */
+  .outcome-log-btn {
+    font-size: 11px;
+    font-family: var(--numi-font);
+    color: var(--numi-blue);
+    background: none;
+    border: 1px solid var(--numi-border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+  .outcome-log-btn:hover { background: var(--numi-bg-overlay); }
+  .outcome-display {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--numi-bg-overlay);
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--numi-text-sub);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .outcome-display-label { color: var(--numi-text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .outcome-beat { font-size: 11px; color: var(--numi-green); font-weight: 600; margin-left: auto; }
+  .outcome-miss { font-size: 11px; color: var(--numi-yellow); font-weight: 600; margin-left: auto; }
+  .outcome-form {
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--numi-bg-overlay);
+    border: 1px solid var(--numi-border);
+    border-radius: 6px;
+  }
+  .outcome-form-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--numi-text-muted); margin-bottom: 10px; }
+  .outcome-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 480px) { .outcome-fields { grid-template-columns: 1fr; } }
+  .outcome-field label { display: block; font-size: 11px; color: var(--numi-text-muted); margin-bottom: 3px; }
+  .outcome-field input[type="number"],
+  .outcome-field input[type="text"],
+  .outcome-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+    padding: 5px 8px;
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: 4px;
+    color: var(--numi-text);
+    font-family: var(--numi-font);
+  }
+  .outcome-field textarea { resize: vertical; height: 52px; }
+  .outcome-form-actions { display: flex; gap: 8px; align-items: center; }
+  .outcome-save-btn {
+    font-family: var(--numi-font);
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 4px;
+    border: none;
+    background: var(--numi-blue);
+    color: #fff;
+    cursor: pointer;
+  }
+  .outcome-save-btn:hover { opacity: 0.88; }
+  .outcome-cancel-btn {
+    font-family: var(--numi-font);
+    font-size: 12px;
+    color: var(--numi-text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px 4px;
+  }
+  .outcome-cancel-btn:hover { color: var(--numi-text); }
+  .outcome-form-error { font-size: 11px; color: var(--numi-red-hi); margin-left: 8px; }
+
+  /* ICP Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-overlay[hidden] { display: none; }
+  .modal-box {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border-mid);
+    border-radius: 10px;
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-size: 16px; font-weight: 600; color: var(--numi-text); margin: 0; }
+  .modal-close { background: none; border: none; font-size: 18px; color: var(--numi-text-muted); cursor: pointer; padding: 2px 6px; line-height: 1; }
+  .modal-close:hover { color: var(--numi-text); }
+  .modal-section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--numi-text-muted); margin: 0 0 10px; }
+  .modal-divider { border: none; border-top: 1px solid var(--numi-border); margin: 20px 0; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  @media (max-width: 480px) { .preset-grid { grid-template-columns: 1fr; } }
+  .preset-btn {
+    background: var(--numi-bg-overlay);
+    border: 1px solid var(--numi-border-mid);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-family: var(--numi-font);
+    color: var(--numi-text-sub);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .preset-btn:hover { background: var(--numi-bg-sunken); border-color: var(--numi-border-strong); color: var(--numi-text); }
+  .preset-btn-name { font-weight: 600; font-size: 13px; display: block; color: var(--numi-text); margin-bottom: 2px; }
+  .modal-field { margin-bottom: 12px; }
+  .modal-field label { display: block; font-size: 12px; color: var(--numi-text-muted); margin-bottom: 4px; }
+  .modal-field textarea, .modal-field select, .modal-field input { width: 100%; box-sizing: border-box; }
+  .gen-row { display: flex; gap: 8px; }
+  .gen-row .modal-field { flex: 1; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .modal-gen-result {
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--numi-bg-overlay);
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: var(--numi-font-mono);
+    color: var(--numi-text-sub);
+    white-space: pre-wrap;
+    max-height: 180px;
+    overflow-y: auto;
+    display: none;
+  }
+  .advanced-toggle { background: none; border: none; font-size: 12px; color: var(--numi-blue); cursor: pointer; padding: 0; font-family: var(--numi-font); }
+  .advanced-toggle:hover { text-decoration: underline; }
+
+  /* Accuracy card */
+  .accuracy-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    margin: 20px 0 0;
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border-mid);
+    border-radius: 8px;
+    flex-wrap: wrap;
+  }
+  .accuracy-card-stat { font-family: var(--numi-font-mono); font-size: 13px; font-weight: 700; color: var(--numi-text); }
+  .accuracy-card-sub { font-size: 12px; color: var(--numi-text-muted); flex: 1; min-width: 0; }
+  .accuracy-card-link { font-size: 12px; color: var(--numi-blue); background: none; border: none; cursor: pointer; font-family: var(--numi-font); white-space: nowrap; flex-shrink: 0; }
+  .accuracy-card-link:hover { text-decoration: underline; }
+
+  /* Brief mode toggle tabs */
+  .brief-mode-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--numi-border);
+    padding-bottom: 0;
+  }
+  .brief-mode-tab {
+    font-family: var(--numi-font);
+    font-size: 13px;
+    padding: 7px 14px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    color: var(--numi-text-muted);
+    cursor: pointer;
+    transition: color 0.1s, border-color 0.1s;
+  }
+  .brief-mode-tab:hover { color: var(--numi-text); }
+  .brief-mode-tab.active { color: var(--numi-text); border-bottom-color: var(--numi-blue); font-weight: 600; }
+
+  /* Brief form */
+  .brief-form { display: none; }
+  .brief-form.active { display: block; }
+  .brief-field { margin-bottom: 12px; }
+  .brief-field label { display: block; font-size: 12px; color: var(--numi-text-muted); margin-bottom: 4px; }
+  .brief-field textarea, .brief-field select, .brief-field input { width: 100%; box-sizing: border-box; }
+  .brief-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .brief-field-row { grid-template-columns: 1fr; } }
+
+  /* Variant panel */
+  .variant-panel { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--numi-border); }
+  .variant-panel-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--numi-text-muted);
+    margin-bottom: 14px;
+  }
+  .variant-card {
+    margin-bottom: 12px;
+    padding: 16px;
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border-mid);
+    border-radius: 8px;
+    position: relative;
+  }
+  .variant-card--top1 { border-left: 3px solid var(--numi-green); }
+  .variant-card--top2, .variant-card--top3 { border-left: 3px solid var(--numi-border-mid); }
+  .variant-card--lower { opacity: 0.85; }
+  .variant-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .variant-rank-badge {
+    font-family: var(--numi-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--numi-bg-overlay);
+    border: 1px solid var(--numi-border);
+    color: var(--numi-text-muted);
+    flex-shrink: 0;
+  }
+  .variant-rank-badge--1 { background: rgba(0,200,100,0.12); border-color: var(--numi-green); color: var(--numi-green); }
+  .variant-angle {
+    font-family: var(--numi-font-mono);
+    font-size: 11px;
+    color: var(--numi-text-muted);
+    background: var(--numi-bg-sunken);
+    padding: 2px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    text-transform: capitalize;
+  }
+  .variant-score {
+    font-family: var(--numi-font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .variant-content {
+    font-size: 13px;
+    color: var(--numi-text-sub);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    margin-bottom: 10px;
+    background: var(--numi-bg-overlay);
+    border-radius: 5px;
+    padding: 10px 12px;
+    font-family: var(--numi-font-mono);
+    font-size: 12px;
+  }
+  .variant-rationale {
+    font-size: 12px;
+    color: var(--numi-text-muted);
+    font-style: italic;
+    margin-bottom: 10px;
+  }
+  .variant-use-btn {
+    font-family: var(--numi-font);
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 4px;
+    border: 1px solid var(--numi-blue);
+    background: none;
+    color: var(--numi-blue);
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s;
+  }
+  .variant-use-btn:hover { background: var(--numi-blue); color: #fff; }
+  .variant-show-all-btn {
+    font-family: var(--numi-font);
+    font-size: 12px;
+    color: var(--numi-text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 0;
+    display: block;
+    margin: 4px 0 12px;
+  }
+  .variant-show-all-btn:hover { color: var(--numi-text); text-decoration: underline; }
+  .variant-lower-section { display: none; }
+  .variant-lower-section.open { display: block; }
+  .variant-loading { font-size: 13px; color: var(--numi-text-muted); padding: 16px 0; text-align: center; }
+  #variantError { margin-top: 10px; }
+
+  /* Accuracy breakdown section */
+  .accuracy-section { margin-top: 32px; border-top: 1px solid var(--numi-border); padding-top: 16px; }
+  .accuracy-section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .accuracy-section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--numi-text-muted); flex-shrink: 0; }
+  .accuracy-sort-btns { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+  .accuracy-sort-btn { font-family: var(--numi-font); font-size: 11px; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--numi-border); background: none; color: var(--numi-text-muted); cursor: pointer; }
+  .accuracy-sort-btn:hover { background: var(--numi-bg-raised); color: var(--numi-text); }
+  .accuracy-sort-btn.active { background: var(--numi-bg-sunken); border-color: var(--numi-border-mid); color: var(--numi-text); font-weight: 600; }
+  .accuracy-channel-block { margin-bottom: 20px; }
+  .accuracy-channel-heading { font-size: 12px; font-weight: 600; color: var(--numi-text); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .accuracy-channel-trend { font-size: 13px; }
+  .accuracy-channel-sub { font-size: 11px; color: var(--numi-text-muted); font-weight: 400; }
+  .accuracy-row {
+    display: flex; align-items: center; gap: 10px; padding: 6px 10px;
+    border-radius: 5px; font-size: 12px; border: 1px solid transparent;
+  }
+  .accuracy-row:hover { background: var(--numi-bg-raised); border-color: var(--numi-border); }
+  .accuracy-snippet { flex: 1; min-width: 0; color: var(--numi-text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+  .accuracy-score { font-family: var(--numi-font-mono); font-size: 12px; font-weight: 700; width: 36px; text-align: right; flex-shrink: 0; }
+  .accuracy-metric { font-family: var(--numi-font-mono); font-size: 11px; color: var(--numi-text-muted); width: 120px; text-align: right; flex-shrink: 0; white-space: nowrap; }
+  .accuracy-indicator { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+  .accuracy-empty { font-size: 13px; color: var(--numi-text-muted); padding: 8px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="numi-logo">⚡</div>
+    <div class="numi-logo-text">
+      <h1>Numi</h1>
+      <p>Synthetic ICP Engine</p>
+    </div>
+    <div class="app-header-right">
+      <div class="numi-status">
+        <div class="numi-status-dot numi-status-dot--online" id="statusDot"></div>
+        <span id="statusText" style="font-family:var(--numi-font-mono);font-size:11px;color:var(--numi-text-muted)">Checking…</span>
+      </div>
+      <a href="/portfolio" class="numi-btn numi-btn--ghost numi-btn--sm">Portfolio →</a>
+      <a href="/campaign" class="numi-btn numi-btn--ghost numi-btn--sm">Campaign →</a>
+    </div>
+  </header>
+
+  <!-- ICP Status Bar -->
+  <div class="icp-bar">
+    <span class="icp-bar-prefix">Scoring as</span>
+    <span class="icp-bar-name icp-bar-name--empty" id="icpBarName">No ICP set — click Edit to configure</span>
+    <button class="icp-bar-edit" onclick="openICPModal()">Edit ICP</button>
+  </div>
+
+  <!-- Goal Widget -->
+  <div class="goal-widget" id="goalWidget">
+    <div class="goal-widget-left">
+      <div class="goal-widget-meta">
+        <span class="goal-widget-label">Goal</span>
+        <span class="goal-widget-value" id="goalValue">No goal set</span>
+        <span class="goal-widget-sub" id="goalSub"></span>
+      </div>
+      <div class="goal-progress-track" id="goalTrackWrap" style="display:none">
+        <div class="goal-progress-fill" id="goalFill" style="width:0%"></div>
+      </div>
+    </div>
+    <button class="goal-widget-edit" onclick="openGoalModal()" id="goalEditBtn">Set goal →</button>
+  </div>
+
+  <!-- Score Area -->
+  <div class="score-area">
+    <!-- Mode toggle tabs -->
+    <div class="brief-mode-tabs">
+      <button class="brief-mode-tab active" id="tabPaste" onclick="setScoreMode('paste')">Paste content</button>
+      <button class="brief-mode-tab" id="tabBrief" onclick="setScoreMode('brief')">Write from brief</button>
+    </div>
+
+    <!-- Paste mode -->
+    <div id="pasteMode">
+      <textarea
+        id="contentInput"
+        class="numi-textarea numi-textarea--mono"
+        rows="6"
+        placeholder="Paste your LinkedIn post, email, ad copy…"
+      ></textarea>
+      <div class="score-controls">
+        <select id="channelSelect" class="numi-select" style="width:180px">
+          <option value="linkedin">LinkedIn Post</option>
+          <option value="cold_email">Cold Email</option>
+          <option value="ad_copy">Ad Copy</option>
+          <option value="blog_post">Blog Post</option>
+          <option value="outbound_dm">LinkedIn DM</option>
+          <option value="cold_call_script">Cold Call Script</option>
+          <option value="landing_page">Landing Page</option>
+          <option value="sms">SMS</option>
+        </select>
+        <div class="score-btn-wrap">
+          <button class="numi-btn numi-btn--primary" id="scoreBtn" onclick="runScore()">
+            <span class="numi-spinner"></span>
+            <span class="numi-btn-label">Score →</span>
+          </button>
+        </div>
+      </div>
+      <div id="scoreError" class="numi-alert score-error"></div>
+    </div>
+
+    <!-- Brief mode -->
+    <div id="briefMode" style="display:none">
+      <div class="brief-field">
+        <label>Core message — what do you want the audience to understand or feel?</label>
+        <textarea id="briefCoreMessage" class="numi-textarea" rows="3" placeholder="e.g. B2B marketers waste budget on unvalidated messaging"></textarea>
+      </div>
+      <div class="brief-field-row">
+        <div class="brief-field">
+          <label>Target emotion</label>
+          <select id="briefEmotion" class="numi-select">
+            <option value="fear">Fear</option>
+            <option value="aspiration">Aspiration</option>
+            <option value="curiosity">Curiosity</option>
+            <option value="urgency">Urgency</option>
+            <option value="social_proof">Social Proof</option>
+            <option value="contrarian">Contrarian</option>
+          </select>
+        </div>
+        <div class="brief-field">
+          <label>Channel</label>
+          <select id="briefChannelSelect" class="numi-select">
+            <option value="linkedin">LinkedIn Post</option>
+            <option value="cold_email">Cold Email</option>
+            <option value="ad_copy">Ad Copy</option>
+            <option value="blog_post">Blog Post</option>
+            <option value="outbound_dm">LinkedIn DM</option>
+            <option value="cold_call_script">Cold Call Script</option>
+            <option value="landing_page">Landing Page</option>
+            <option value="sms">SMS</option>
+          </select>
+        </div>
+      </div>
+      <div class="brief-field-row">
+        <div class="brief-field">
+          <label>Content type</label>
+          <select id="briefContentType" class="numi-select">
+            <option value="post">LinkedIn Post</option>
+            <option value="cold_email">Cold Email</option>
+            <option value="ad_headline">Ad Headline</option>
+            <option value="blog_intro">Blog Intro</option>
+          </select>
+        </div>
+        <div class="brief-field">
+          <label>Word count target</label>
+          <input id="briefWordCount" class="numi-input" type="number" min="30" max="1000" value="150" />
+        </div>
+      </div>
+      <div class="brief-field">
+        <label>Context notes <span style="color:var(--numi-text-disabled)">(optional)</span></label>
+        <input id="briefContextNotes" class="numi-input" type="text" placeholder="Any extra context (offer, audience segment, campaign goal…)" />
+      </div>
+      <div class="score-controls" style="margin-top:14px">
+        <div class="score-btn-wrap" style="margin-left:0">
+          <button class="numi-btn numi-btn--primary" id="generateBtn" onclick="generateVariants()">
+            <span class="numi-spinner"></span>
+            <span class="numi-btn-label">Generate 5 variants, score them all →</span>
+          </button>
+        </div>
+      </div>
+      <div id="variantError" class="numi-alert"></div>
+    </div>
+  </div>
+
+  <!-- Result Panel -->
+  <div id="resultPanel" class="result-panel" style="display:none"></div>
+
+  <!-- Variant Panel -->
+  <div id="variantPanel" class="variant-panel" style="display:none"></div>
+
+  <!-- Accuracy Summary Card -->
+  <div id="accuracyCard" style="display:none">
+    <div class="accuracy-card">
+      <span class="accuracy-card-stat" id="accuracyCardStat">—</span>
+      <span class="accuracy-card-sub" id="accuracyCardSub"></span>
+      <button class="accuracy-card-link" onclick="toggleAccuracySection()">View accuracy breakdown →</button>
+    </div>
+  </div>
+
+  <!-- History Strip -->
+  <div class="history-strip" id="historyStrip">
+    <div class="history-header">
+      <span class="history-label">History</span>
+      <div class="history-tabs" id="historyTabs">
+        <button class="history-tab active" data-channel="">All</button>
+        <button class="history-tab" data-channel="linkedin">LinkedIn Post</button>
+        <button class="history-tab" data-channel="cold_email">Cold Email</button>
+        <button class="history-tab" data-channel="ad_copy">Ad Copy</button>
+        <button class="history-tab" data-channel="blog_post">Blog Post</button>
+        <button class="history-tab" data-channel="outbound_dm">LinkedIn DM</button>
+        <button class="history-tab" data-channel="cold_call_script">Cold Call</button>
+        <button class="history-tab" data-channel="sms">SMS</button>
+      </div>
+    </div>
+    <div id="historyList"></div>
+    <div class="history-load-more" id="historyLoadMore" style="display:none">
+      <button onclick="loadMoreHistory()">Load more →</button>
+    </div>
+  </div>
+
+  <!-- Accuracy Breakdown Section -->
+  <div class="accuracy-section" id="accuracySection" style="display:none">
+    <div class="accuracy-section-header">
+      <span class="accuracy-section-label">Accuracy Breakdown</span>
+      <div class="accuracy-sort-btns">
+        <button class="accuracy-sort-btn active" data-sort="date" onclick="setAccuracySort('date')">By date</button>
+        <button class="accuracy-sort-btn" data-sort="score" onclick="setAccuracySort('score')">By score</button>
+        <button class="accuracy-sort-btn" data-sort="misses" onclick="setAccuracySort('misses')">Biggest misses first</button>
+      </div>
+    </div>
+    <div id="accuracyBreakdown">
+      <p class="accuracy-empty">Score content and log outcomes to see accuracy stats here.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ICP Modal -->
+<div class="modal-overlay" id="icpModal" hidden onclick="handleModalBg(event)">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">ICP Setup</h2>
+      <button class="modal-close" onclick="closeICPModal()" aria-label="Close">✕</button>
+    </div>
+
+    <p class="modal-section-label">Quick presets</p>
+    <div class="preset-grid">
+      <button class="preset-btn" onclick="applyPreset('startup-cto')">
+        <span class="preset-btn-name">Startup CTO</span>
+        Series A · B2B SaaS · Technical
+      </button>
+      <button class="preset-btn" onclick="applyPreset('mid-market-vp')">
+        <span class="preset-btn-name">VP Sales</span>
+        Mid-market · Quota-driven
+      </button>
+      <button class="preset-btn" onclick="applyPreset('smb-founder')">
+        <span class="preset-btn-name">SMB Founder</span>
+        Bootstrap · Price-sensitive
+      </button>
+    </div>
+
+    <hr class="modal-divider" />
+
+    <p class="modal-section-label">Generate a persona</p>
+    <div class="modal-field">
+      <label>Describe the persona in a sentence</label>
+      <textarea id="genSeed" class="numi-textarea" rows="2" placeholder="e.g. Series A CTO at a 20-person B2B SaaS who is overwhelmed with tech debt…"></textarea>
+    </div>
+    <div class="gen-row">
+      <div class="modal-field">
+        <label>Industry <span style="color:var(--numi-text-disabled)">(optional)</span></label>
+        <input id="genIndustry" class="numi-input" type="text" placeholder="e.g. FinTech" />
+      </div>
+      <div class="modal-field">
+        <label>Role <span style="color:var(--numi-text-disabled)">(optional)</span></label>
+        <input id="genRole" class="numi-input" type="text" placeholder="e.g. CTO" />
+      </div>
+      <div class="modal-field">
+        <label>Stage</label>
+        <select id="genStage" class="numi-select">
+          <option value="">Any</option>
+          <option value="bootstrap">Bootstrap</option>
+          <option value="seed">Seed</option>
+          <option value="series_a">Series A</option>
+          <option value="series_b">Series B+</option>
+          <option value="enterprise">Enterprise</option>
+        </select>
+      </div>
+    </div>
+    <div id="genError" class="numi-alert" style="margin-bottom:8px"></div>
+    <div class="modal-actions">
+      <button class="numi-btn numi-btn--secondary numi-btn--sm" id="genBtn" onclick="generatePersona()">
+        <span class="numi-spinner"></span>
+        <span class="numi-btn-label">Generate Persona</span>
+      </button>
+    </div>
+    <div id="genResult" class="modal-gen-result"></div>
+    <div id="genApplyRow" style="display:none;margin-top:8px">
+      <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="applyGenerated()">Use this persona →</button>
+    </div>
+
+    <hr class="modal-divider" />
+
+    <button class="advanced-toggle" onclick="toggleAdvanced()">Advanced: paste raw JSON ▾</button>
+    <div id="advancedSection" style="display:none;margin-top:12px">
+      <div class="modal-field">
+        <label>ICP JSON</label>
+        <textarea id="rawIcpJson" class="numi-textarea numi-textarea--mono" rows="8" placeholder='{"name":"…","psychographic":{…},"environmental":{…},"historical":{…},"semantic":{…}}'></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="applyRawJSON()">Apply JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div class="modal-overlay" id="goalModal" hidden onclick="handleGoalModalBg(event)">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-header">
+      <h2 class="modal-title" id="goalModalTitle">GTM Goal</h2>
+      <button class="modal-close" onclick="closeGoalModal()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="goal-row">
+      <div class="goal-modal-field">
+        <label>What are you trying to achieve?</label>
+        <select id="goalMetric" class="numi-select">
+          <option value="leads">Leads</option>
+          <option value="replies">Replies</option>
+          <option value="impressions">Impressions</option>
+          <option value="conversions">Conversions</option>
+          <option value="pipeline_value">Pipeline Value ($)</option>
+        </select>
+      </div>
+      <div class="goal-modal-field">
+        <label>Target number</label>
+        <input id="goalTarget" class="numi-input" type="number" min="1" placeholder="e.g. 10" />
+      </div>
+    </div>
+
+    <div class="goal-row">
+      <div class="goal-modal-field">
+        <label>Timeline (days)</label>
+        <input id="goalDays" class="numi-input" type="number" min="1" max="365" placeholder="e.g. 30" />
+      </div>
+      <div class="goal-modal-field">
+        <label>Primary channel</label>
+        <select id="goalChannel" class="numi-select">
+          <option value="linkedin">LinkedIn Post</option>
+          <option value="cold_email">Cold Email</option>
+          <option value="ad_copy">Ad Copy</option>
+          <option value="blog_post">Blog Post</option>
+          <option value="outbound_dm">LinkedIn DM</option>
+          <option value="cold_call_script">Cold Call</option>
+          <option value="landing_page">Landing Page</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="goal-modal-field">
+      <label>Notes <span style="color:var(--numi-text-disabled)">(optional)</span></label>
+      <input id="goalNotes" class="numi-input" type="text" placeholder="e.g. for Pioneer Lab pitch on May 15" />
+    </div>
+
+    <div id="goalCurrentRow" style="display:none;margin-bottom:14px">
+      <div class="goal-modal-field">
+        <label>Current progress</label>
+        <input id="goalProgress" class="numi-input" type="number" min="0" placeholder="0" />
+      </div>
+    </div>
+
+    <div id="goalError" class="numi-alert" style="margin-bottom:10px"></div>
+    <div class="modal-actions">
+      <button class="numi-btn numi-btn--primary numi-btn--sm" id="goalSaveBtn" onclick="saveGoal()">
+        <span class="numi-spinner"></span>
+        <span class="numi-btn-label">Save goal</span>
+      </button>
+      <button class="numi-btn numi-btn--ghost numi-btn--sm" id="goalArchiveBtn" onclick="archiveGoal()" style="display:none">Mark complete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// State
+let activeICP    = null;
+let generatedICP = null;
+let activeGoal   = null;
+const ICP_KEY = 'numi_active_icp';
+
+// History state
+let historyChannel = '';
+let historyOffset  = 0;
+const HISTORY_PAGE = 20;
+
+// Init
+(function init() {
+  checkHealth();
+  loadActiveICP();
+  loadHistory(true);
+  loadGoal();
+  loadAccuracy();
+  bindHistoryTabs();
+  const legacy = localStorage.getItem('numi_icp_json');
+  if (legacy && !activeICP) {
+    try { activeICP = JSON.parse(legacy); saveActiveICP(); localStorage.removeItem('numi_icp_json'); } catch {}
+  }
+})();
+
+function loadActiveICP() {
+  try { const r = localStorage.getItem(ICP_KEY); if (r) activeICP = JSON.parse(r); } catch {}
+  updateICPBar();
+}
+
+function saveActiveICP() {
+  localStorage.setItem(ICP_KEY, JSON.stringify(activeICP));
+  updateICPBar();
+}
+
+function updateICPBar() {
+  const el = document.getElementById('icpBarName');
+  if (activeICP && activeICP.name) {
+    const role     = activeICP.environmental?.role     || '';
+    const industry = activeICP.environmental?.industry || '';
+    const context  = [role, industry].filter(Boolean).join(' @ ');
+    el.textContent = activeICP.name + (context ? '  ·  ' + context : '');
+    el.classList.remove('icp-bar-name--empty');
+  } else {
+    el.textContent = 'No ICP set — click Edit to configure';
+    el.classList.add('icp-bar-name--empty');
+  }
+}
+
+// Health
+async function checkHealth() {
+  const dot = document.getElementById('statusDot'), text = document.getElementById('statusText');
+  try {
+    await fetch('/health');
+    dot.className = 'numi-status-dot numi-status-dot--online';
+    text.textContent = 'API online';
+  } catch {
+    dot.className = 'numi-status-dot numi-status-dot--offline';
+    text.textContent = 'API offline';
+  }
+}
+
+// Score
+async function runScore() {
+  const btn = document.getElementById('scoreBtn');
+  const err = document.getElementById('scoreError');
+  const res = document.getElementById('resultPanel');
+  err.className = 'numi-alert score-error';
+
+  const content = document.getElementById('contentInput').value.trim();
+  const channel = document.getElementById('channelSelect').value;
+
+  if (!content)   { showErr(err, 'Paste some content to score.'); return; }
+  if (!activeICP) { showErr(err, 'Set an ICP first — click "Edit ICP" above.'); return; }
+
+  setLoading(btn, true);
+  res.style.display = 'none';
+
+  try {
+    const r = await fetch('/score', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content, icp: activeICP, channel }),
+    });
+    if (!r.ok) { const e = await r.json(); throw new Error(e.detail || r.statusText); }
+    const data = await r.json();
+
+    res.innerHTML = renderScore(data);
+    res.style.display = 'block';
+    res.classList.remove('numi-fade-in');
+    void res.offsetWidth;
+    res.classList.add('numi-fade-in');
+    animateBars();
+
+    loadHistory(true);  // refresh from server
+  } catch(e) {
+    showErr(err, 'Error: ' + e.message);
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+let _lastScoreResult = null;
+
+function renderScore(d) {
+  _lastScoreResult = d;
+  const color  = scoreColor(d.poa_score);
+  const badge  = scoreBadgeClass(d.poa_label);
+  const dims   = d.dimensions || {};
+  const KEYS   = ['psychographic','environmental','historical','semantic'];
+  const LABELS = { psychographic:'Psychographic', environmental:'Environmental', historical:'Historical', semantic:'Semantic' };
+  const WEIGHTS= { psychographic:35, environmental:25, historical:20, semantic:20 };
+
+  const circ   = 2 * Math.PI * 36;
+  const offset = circ - (d.poa_score / 100) * circ;
+
+  const isLinkedIn = (d.channel === 'linkedin');
+  const publishBtn = isLinkedIn ? `
+<div id="li-publish-panel" style="margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+  <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="publishToLinkedIn()" id="li-publish-btn">Publish to LinkedIn</button>
+  <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="openSchedulePanel()" id="li-schedule-btn">Schedule for publish</button>
+  <span id="li-publish-status" style="font-size:12px;color:var(--numi-text-muted)"></span>
+</div>
+<div id="li-schedule-panel" style="display:none;margin-top:10px;background:var(--numi-bg-overlay);border-radius:var(--numi-radius-md);padding:14px 16px">
+  <div style="font-size:12px;font-weight:600;margin-bottom:10px;color:var(--numi-text-sub)">Schedule for LinkedIn</div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <input type="datetime-local" id="li-schedule-time" style="font-size:12px;padding:6px 10px;border:1px solid var(--numi-border);border-radius:var(--numi-radius-md);background:var(--numi-bg-raised);color:var(--numi-text);outline:none">
+    <button class="numi-btn numi-btn--primary numi-btn--sm" onclick="addToPlan()">Add to plan</button>
+    <button class="numi-btn numi-btn--ghost numi-btn--sm" onclick="document.getElementById('li-schedule-panel').style.display='none'">Cancel</button>
+  </div>
+  <div id="li-schedule-status" style="font-size:12px;color:var(--numi-text-muted);margin-top:8px"></div>
+</div>` : '';
+
+  return `
+<div class="result-hero">
+  <div class="numi-score-ring">
+    <svg width="88" height="88" viewBox="0 0 88 88">
+      <circle cx="44" cy="44" r="36" fill="none" stroke="var(--numi-border-mid)" stroke-width="5"/>
+      <circle cx="44" cy="44" r="36" fill="none" stroke="${color}" stroke-width="5"
+        stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+    </svg>
+    <div class="numi-score-ring-inner">
+      <span class="numi-score-number" style="color:${color}">${d.poa_score}</span>
+      <span class="numi-score-unit">PoA</span>
+    </div>
+  </div>
+  <div class="result-meta">
+    <h2>${d.icp_name || activeICP?.name || 'ICP'}</h2>
+    <div class="result-meta-row">
+      <span class="numi-badge ${badge}">${d.poa_label}</span>
+      <span style="font-family:var(--numi-font-mono);font-size:11px;color:var(--numi-text-muted)">ch: ${d.channel}</span>
+    </div>
+  </div>
+</div>
+<div class="verdict">${d.overall_explanation}</div>
+<div class="dim-grid">
+  ${KEYS.map(k => {
+    const dim = dims[k]; if (!dim) return '';
+    const c = scoreColor(dim.score);
+    return `<div class="numi-dim-card">
+  <div class="numi-dim-header">
+    <span class="numi-dim-name">${LABELS[k]} <span style="color:var(--numi-text-muted)">(${WEIGHTS[k]}%)</span></span>
+    <span class="numi-dim-score" style="color:${c}">${dim.score}</span>
+  </div>
+  <div class="numi-bar-track"><div class="numi-bar-fill" data-width="${dim.score}" style="width:0%;background:${c}"></div></div>
+  <div class="numi-dim-explanation">${dim.explanation}</div>
+</div>`;
+  }).join('')}
+</div>
+<div class="insight-row">
+  <div>
+    <h4 class="numi-insight-label numi-insight-label--strengths">✓ Strengths</h4>
+    <ul class="numi-insight-list numi-insight-list--strengths">${(d.top_strengths||[]).map(s=>`<li>${s}</li>`).join('')}</ul>
+  </div>
+  <div>
+    <h4 class="numi-insight-label numi-insight-label--improvements">↑ Improvements</h4>
+    <ul class="numi-insight-list numi-insight-list--improvements">${(d.top_improvements||[]).map(s=>`<li>${s}</li>`).join('')}</ul>
+  </div>
+</div>
+${publishBtn}`;
+}
+
+function animateBars() {
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.numi-bar-fill[data-width]').forEach(b => { b.style.width = b.dataset.width + '%'; });
+  });
+}
+
+function openSchedulePanel() {
+  const panel = document.getElementById('li-schedule-panel');
+  if (!panel) return;
+  // Default to 1 hour from now
+  const d = new Date(Date.now() + 3600000);
+  const pad = n => String(n).padStart(2, '0');
+  const local = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  document.getElementById('li-schedule-time').value = local;
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
+async function addToPlan() {
+  const d = _lastScoreResult;
+  if (!d) return;
+  const content = document.getElementById('contentInput').value.trim();
+  if (!content) return;
+  const timeVal = document.getElementById('li-schedule-time').value;
+  const scheduled_at = timeVal ? new Date(timeVal).toISOString() : null;
+  const statusEl = document.getElementById('li-schedule-status');
+  statusEl.textContent = 'Adding to plan…';
+  try {
+    const r = await fetch('/plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        content,
+        channel: d.channel,
+        score: d.poa_score,
+        scheduled_at,
+        history_record_id: d.history_record_id || null,
+      }),
+    });
+    const data = await r.json();
+    if (!r.ok) { statusEl.textContent = data.detail || 'Failed.'; return; }
+    statusEl.innerHTML = `Added to plan! <a href="/plan" style="color:var(--numi-accent-hi)">View content plan →</a>`;
+  } catch (e) {
+    statusEl.textContent = 'Network error.';
+  }
+}
+
+async function publishToLinkedIn() {
+  const d = _lastScoreResult;
+  if (!d) return;
+  const content = document.getElementById('contentInput').value.trim();
+  if (!content) return;
+  const btn = document.getElementById('li-publish-btn');
+  const statusEl = document.getElementById('li-publish-status');
+  btn.disabled = true;
+  statusEl.textContent = 'Publishing…';
+  try {
+    const r = await fetch('/publish/linkedin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content, history_record_id: d.history_record_id || null }),
+    });
+    const data = await r.json();
+    if (!r.ok) {
+      statusEl.textContent = data.detail || 'Publish failed.';
+      btn.disabled = false;
+      return;
+    }
+    statusEl.innerHTML = `Published! <a href="${data.post_url}" target="_blank" rel="noopener" style="color:var(--numi-accent-hi)">View on LinkedIn →</a>`;
+    btn.textContent = 'Published';
+  } catch (e) {
+    statusEl.textContent = 'Network error.';
+    btn.disabled = false;
+  }
+}
+
+// Goal
+async function loadGoal() {
+  try {
+    const r = await fetch('/goal');
+    if (!r.ok) return;
+    const data = await r.json();
+    activeGoal = data.goal;
+    renderGoalWidget();
+  } catch {}
+}
+
+function renderGoalWidget() {
+  const valEl  = document.getElementById('goalValue');
+  const subEl  = document.getElementById('goalSub');
+  const track  = document.getElementById('goalTrackWrap');
+  const fill   = document.getElementById('goalFill');
+  const editBtn= document.getElementById('goalEditBtn');
+
+  if (!activeGoal || activeGoal.archived) {
+    valEl.textContent = 'No goal set';
+    subEl.textContent = '';
+    track.style.display = 'none';
+    editBtn.textContent = 'Set goal →';
+    return;
+  }
+
+  const g        = activeGoal;
+  const progress = g.current_progress || 0;
+  const target   = g.target_number || 1;
+  const pct      = Math.min(100, Math.round((progress / target) * 100));
+  const remaining= g.days_remaining !== undefined ? g.days_remaining : g.timeline_days;
+  const metricLabel = ({leads:'leads',replies:'replies',impressions:'impressions',conversions:'conversions',pipeline_value:'$ pipeline'})[g.metric] || g.metric;
+
+  valEl.textContent = `${progress} / ${target} ${metricLabel}`;
+  subEl.textContent = `· ${remaining} days left`;
+  track.style.display = 'block';
+  fill.style.width = pct + '%';
+  editBtn.textContent = 'Edit goal';
+}
+
+function openGoalModal() {
+  const modal = document.getElementById('goalModal');
+  modal.removeAttribute('hidden');
+  document.body.style.overflow = 'hidden';
+
+  if (activeGoal && !activeGoal.archived) {
+    const g = activeGoal;
+    document.getElementById('goalMetric').value   = g.metric || 'leads';
+    document.getElementById('goalTarget').value   = g.target_number || '';
+    document.getElementById('goalDays').value     = g.timeline_days || '';
+    document.getElementById('goalChannel').value  = g.primary_channel || 'linkedin';
+    document.getElementById('goalNotes').value    = g.notes || '';
+    document.getElementById('goalProgress').value = g.current_progress || 0;
+    document.getElementById('goalCurrentRow').style.display = 'block';
+    document.getElementById('goalArchiveBtn').style.display = 'inline-flex';
+  } else {
+    document.getElementById('goalCurrentRow').style.display = 'none';
+    document.getElementById('goalArchiveBtn').style.display = 'none';
+  }
+}
+
+function closeGoalModal() {
+  document.getElementById('goalModal').setAttribute('hidden', '');
+  document.body.style.overflow = '';
+  document.getElementById('goalError').className = 'numi-alert';
+}
+
+function handleGoalModalBg(e) { if (e.target === document.getElementById('goalModal')) closeGoalModal(); }
+
+async function saveGoal() {
+  const btn = document.getElementById('goalSaveBtn');
+  const err = document.getElementById('goalError');
+  err.className = 'numi-alert';
+
+  const metric  = document.getElementById('goalMetric').value;
+  const target  = parseInt(document.getElementById('goalTarget').value, 10);
+  const days    = parseInt(document.getElementById('goalDays').value, 10);
+  const channel = document.getElementById('goalChannel').value;
+
+  if (!target || target < 1) { showErr(err, 'Enter a target number.'); return; }
+  if (!days || days < 1)     { showErr(err, 'Enter a timeline in days.'); return; }
+
+  const body = {
+    metric, target_number: target, timeline_days: days,
+    primary_channel: channel,
+    notes: document.getElementById('goalNotes').value.trim(),
+    current_progress: parseInt(document.getElementById('goalProgress').value || '0', 10),
+  };
+
+  setLoading(btn, true);
+  try {
+    const r = await fetch('/goal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) { const e = await r.json(); throw new Error(e.detail || r.statusText); }
+    const data = await r.json();
+    activeGoal = data.goal;
+    renderGoalWidget();
+    closeGoalModal();
+  } catch(e) {
+    showErr(err, 'Error: ' + e.message);
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+async function archiveGoal() {
+  try {
+    const r = await fetch('/goal/archive', { method: 'POST' });
+    if (!r.ok) return;
+    activeGoal = null;
+    renderGoalWidget();
+    closeGoalModal();
+  } catch {}
+}
+
+// History — server-backed
+let _historyRecords = [];
+
+function bindHistoryTabs() {
+  document.getElementById('historyTabs').querySelectorAll('.history-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.history-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      historyChannel = btn.dataset.channel;
+      historyOffset  = 0;
+      _historyRecords = [];
+      loadHistory(true);
+    });
+  });
+}
+
+async function loadHistory(reset) {
+  if (reset) { historyOffset = 0; _historyRecords = []; }
+  try {
+    const qs = new URLSearchParams({ limit: HISTORY_PAGE, offset: historyOffset });
+    if (historyChannel) qs.set('channel', historyChannel);
+    const r = await fetch('/history?' + qs);
+    if (!r.ok) return;
+    const data = await r.json();
+    _historyRecords = _historyRecords.concat(data.records);
+    historyOffset += data.records.length;
+    renderHistory(_historyRecords, data.total);
+  } catch {}
+}
+
+function loadMoreHistory() { loadHistory(false); }
+
+// Accuracy
+let _accuracyData = null;
+let _accuracySort = 'date';
+
+async function loadAccuracy() {
+  try {
+    const r = await fetch('/accuracy');
+    if (!r.ok) return;
+    _accuracyData = await r.json();
+    renderAccuracyCard();
+    renderAccuracyBreakdown();
+  } catch {}
+}
+
+function renderAccuracyCard() {
+  const card = document.getElementById('accuracyCard');
+  const stat = document.getElementById('accuracyCardStat');
+  const sub  = document.getElementById('accuracyCardSub');
+  if (!_accuracyData || _accuracyData.overall_batting_average == null) {
+    card.style.display = 'none';
+    return;
+  }
+  const ba  = _accuracyData.overall_batting_average;
+  const mac = _accuracyData.most_accurate_channel;
+  stat.textContent = Math.round(ba) + '% accurate overall';
+  sub.textContent  = mac ? 'Most accurate: ' + channelLabel(mac) : '';
+  card.style.display = 'block';
+}
+
+function toggleAccuracySection() {
+  const sec = document.getElementById('accuracySection');
+  if (sec.style.display === 'none') {
+    sec.style.display = 'block';
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    sec.style.display = 'none';
+  }
+}
+
+function setAccuracySort(sort) {
+  _accuracySort = sort;
+  document.querySelectorAll('.accuracy-sort-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.sort === sort);
+  });
+  renderAccuracyBreakdown();
+}
+
+function renderAccuracyBreakdown() {
+  const el = document.getElementById('accuracyBreakdown');
+  if (!_accuracyData || !_accuracyData.channels || !_accuracyData.channels.length) {
+    el.innerHTML = '<p class="accuracy-empty">Score content and log outcomes to see accuracy stats here.</p>';
+    return;
+  }
+
+  let html = '';
+  for (const ch of _accuracyData.channels) {
+    if (ch.below_threshold) {
+      html += `<div class="accuracy-channel-block">
+  <div class="accuracy-channel-heading">${escHtml(channelLabel(ch.channel))}</div>
+  <p class="accuracy-empty">Keep logging outcomes to see accuracy stats (need 3+)</p>
+</div>`;
+      continue;
+    }
+    const trendArrow = ch.trend === 'up' ? '↑' : ch.trend === 'down' ? '↓' : ch.trend === 'flat' ? '→' : '';
+    const ba = ch.batting_average != null ? Math.round(ch.batting_average) + '% accurate' : '—';
+    html += `<div class="accuracy-channel-block">
+  <div class="accuracy-channel-heading">
+    ${escHtml(channelLabel(ch.channel))}
+    ${trendArrow ? `<span class="accuracy-channel-trend" title="trend">${trendArrow}</span>` : ''}
+    <span class="accuracy-channel-sub">${ba} — ${ch.sample_size} data point${ch.sample_size !== 1 ? 's' : ''}</span>
+  </div>`;
+
+    let rows = ch.records.slice();
+
+    if (_accuracySort === 'score') {
+      rows.sort((a, b) => b.score - a.score);
+    } else if (_accuracySort === 'misses') {
+      rows = rows.filter(r => r.is_correct === false);
+      rows.sort((a, b) => {
+        const devA = a.outcome_metric_value != null ? Math.abs(a.outcome_metric_value - a.median_for_channel) : 0;
+        const devB = b.outcome_metric_value != null ? Math.abs(b.outcome_metric_value - b.median_for_channel) : 0;
+        return devB - devA;
+      });
+    }
+    // 'date' is natural order from server (newest-first)
+
+    if (!rows.length) {
+      html += '<p class="accuracy-empty" style="margin:4px 10px">No misses recorded yet.</p>';
+    } else {
+      for (const rec of rows) {
+        const scoreColor = rec.score >= 75 ? 'var(--numi-green)' : rec.score >= 55 ? 'var(--numi-blue-hi)' : rec.score >= 35 ? 'var(--numi-yellow)' : 'var(--numi-red-hi)';
+        let indicator = '<span style="color:var(--numi-text-muted)">–</span>';
+        if (!rec.is_neutral) {
+          indicator = rec.is_correct
+            ? '<span style="color:var(--numi-green)">✓</span>'
+            : '<span style="color:var(--numi-red-hi)">✗</span>';
+        }
+        const snippet = escHtml((rec.content_snippet || '').slice(0, 40)) + ((rec.content_snippet || '').length > 40 ? '…' : '');
+        const metricStr = rec.outcome_metric_value != null
+          ? escHtml(rec.outcome_metric_value + ' ' + (rec.outcome_metric_label || ''))
+          : '—';
+        html += `<div class="accuracy-row">
+  <span class="accuracy-indicator">${indicator}</span>
+  <span class="accuracy-snippet">${snippet}</span>
+  <span class="accuracy-score" style="color:${scoreColor}">${rec.score}</span>
+  <span class="accuracy-metric">${metricStr}</span>
+</div>`;
+      }
+    }
+    html += '</div>';
+  }
+
+  el.innerHTML = html || '<p class="accuracy-empty">Score content and log outcomes to see accuracy stats here.</p>';
+}
+
+function renderHistory(records, total) {
+  const list = document.getElementById('historyList');
+  const more = document.getElementById('historyLoadMore');
+  if (!records.length) {
+    list.innerHTML = '<p class="history-empty">No scores yet. Score some content to see history here.</p>';
+    more.style.display = 'none';
+    return;
+  }
+  list.innerHTML = records.map((h, i) => {
+    const c   = scoreColor(h.score);
+    const lbl = channelLabel(h.channel);
+    const pre = (h.content_snippet || h.full_content || '').replace(/\n/g,' ').slice(0, 80);
+    const ts  = h.timestamp ? timeAgo(new Date(h.timestamp).getTime()) : '';
+    const dims = h.dimension_scores || {};
+    const dimHtml = Object.entries(dims).map(([k, v]) =>
+      `<span class="history-dim-item"><span class="history-dim-name">${k}</span><span style="color:${scoreColor(v)};font-weight:600">${v}</span></span>`
+    ).join('');
+    // Outcome display
+    let outcomeHtml = '';
+    if (h.outcome) {
+      const o = h.outcome;
+      const ch = (h.channel || '').toLowerCase();
+      let fields = '';
+      if (ch === 'linkedin' || ch === 'outbound_dm') {
+        fields = [
+          o.impressions != null ? `${o.impressions} impressions` : null,
+          o.clicks      != null ? `${o.clicks} clicks` : null,
+          o.reactions   != null ? `${o.reactions} reactions` : null,
+        ].filter(Boolean).join(' · ');
+      } else if (ch === 'cold_email') {
+        fields = [
+          o.emails_sent      != null ? `${o.emails_sent} sent` : null,
+          o.open_rate        != null ? `${o.open_rate}% open` : null,
+          o.positive_replies != null ? `${o.positive_replies} pos. replies` : null,
+        ].filter(Boolean).join(' · ');
+      } else if (ch === 'ad_copy' || ch === 'paid_ad') {
+        fields = [
+          o.impressions != null ? `${o.impressions} impressions` : null,
+          o.clicks      != null ? `${o.clicks} clicks` : null,
+          o.ctr_pct     != null ? `${o.ctr_pct}% CTR` : null,
+        ].filter(Boolean).join(' · ');
+      } else if (ch === 'blog_post') {
+        fields = [
+          o.page_views != null ? `${o.page_views} views` : null,
+          o.shares     != null ? `${o.shares} shares` : null,
+        ].filter(Boolean).join(' · ');
+      } else {
+        fields = [
+          o.impressions != null ? `${o.impressions} impressions` : null,
+          o.clicks      != null ? `${o.clicks} clicks` : null,
+          o.conversions != null ? `${o.conversions} conversions` : null,
+        ].filter(Boolean).join(' · ');
+      }
+      // Prediction surface messaging
+      const primaryMetric = (ch === 'cold_email') ? o.positive_replies : o.impressions;
+      const expected = h.score * 5;
+      let signalHtml = '';
+      if (primaryMetric != null) {
+        if (primaryMetric > expected * 1.5)
+          signalHtml = `<span class="outcome-beat">Beat prediction — Numi will learn from this</span>`;
+        else if (primaryMetric < expected * 0.5)
+          signalHtml = `<span class="outcome-miss">Missed prediction</span>`;
+      }
+      outcomeHtml = `<div class="outcome-display">
+  <span class="outcome-display-label">Outcome</span>
+  <span>Predicted ${h.score} — ${escHtml(fields) || 'logged'}</span>
+  ${signalHtml}
+</div>`;
+    }
+    return `<div class="history-row" id="hrow-${i}" onclick="toggleHistory(${i})">
+  <span class="history-channel">${lbl}</span>
+  <span class="history-preview">${escHtml(pre)}${pre.length >= 80 ? '…' : ''}</span>
+  <span class="history-score" style="color:${c}">${h.score}</span>
+  <span class="history-time">${ts}</span>
+</div>
+<div class="history-expanded" id="hexp-${i}">
+  <div class="history-expanded-content">${escHtml(h.full_content || '')}</div>
+  ${dimHtml ? `<div class="history-expanded-dims">${dimHtml}</div>` : ''}
+  ${h.verdict ? `<div class="history-expanded-verdict">${escHtml(h.verdict)}</div>` : ''}
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+    <button class="history-reload-btn" onclick="reloadHistory(${i})">↺ Reload into editor</button>
+    <button class="outcome-log-btn" onclick="event.stopPropagation();openOutcomeForm(${i})">${h.outcome ? 'Update results' : 'Log results'}</button>
+  </div>
+  ${outcomeHtml}
+  <div id="outcome-form-${i}" style="display:none;"></div>
+</div>`;
+  }).join('');
+  more.style.display = (total > records.length) ? 'block' : 'none';
+}
+
+function toggleHistory(i) { document.getElementById('hrow-' + i).classList.toggle('open'); }
+
+function reloadHistory(i) {
+  const h = _historyRecords[i];
+  if (!h) return;
+  document.getElementById('contentInput').value = h.full_content || '';
+  const sel = document.getElementById('channelSelect');
+  if (h.channel) {
+    for (let opt of sel.options) { if (opt.value === h.channel) { sel.value = h.channel; break; } }
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openOutcomeForm(i) {
+  const formEl = document.getElementById('outcome-form-' + i);
+  if (!formEl) return;
+  // Toggle
+  if (formEl.style.display !== 'none') { formEl.style.display = 'none'; return; }
+
+  const h = _historyRecords[i];
+  const ch = (h.channel || '').toLowerCase();
+  const o = h.outcome || {};
+
+  let fieldsHtml = '';
+  if (ch === 'linkedin' || ch === 'outbound_dm') {
+    fieldsHtml = `
+      <div class="outcome-field"><label>Impressions</label><input type="number" id="of-impressions-${i}" min="0" value="${o.impressions ?? ''}"></div>
+      <div class="outcome-field"><label>Clicks</label><input type="number" id="of-clicks-${i}" min="0" value="${o.clicks ?? ''}"></div>
+      <div class="outcome-field"><label>Comments</label><input type="number" id="of-comments-${i}" min="0" value="${o.comments ?? ''}"></div>
+      <div class="outcome-field"><label>Reactions</label><input type="number" id="of-reactions-${i}" min="0" value="${o.reactions ?? ''}"></div>
+      <div class="outcome-field"><label>Shares</label><input type="number" id="of-shares-${i}" min="0" value="${o.shares ?? ''}"></div>`;
+  } else if (ch === 'cold_email') {
+    fieldsHtml = `
+      <div class="outcome-field"><label>Emails Sent</label><input type="number" id="of-emails_sent-${i}" min="0" value="${o.emails_sent ?? ''}"></div>
+      <div class="outcome-field"><label>Open Rate (%)</label><input type="number" id="of-open_rate-${i}" min="0" max="100" step="0.1" value="${o.open_rate ?? ''}"></div>
+      <div class="outcome-field"><label>Reply Rate (%)</label><input type="number" id="of-reply_rate-${i}" min="0" max="100" step="0.1" value="${o.reply_rate ?? ''}"></div>
+      <div class="outcome-field"><label>Positive Replies</label><input type="number" id="of-positive_replies-${i}" min="0" value="${o.positive_replies ?? ''}"></div>`;
+  } else if (ch === 'ad_copy' || ch === 'paid_ad') {
+    fieldsHtml = `
+      <div class="outcome-field"><label>Impressions</label><input type="number" id="of-impressions-${i}" min="0" value="${o.impressions ?? ''}"></div>
+      <div class="outcome-field"><label>Clicks</label><input type="number" id="of-clicks-${i}" min="0" value="${o.clicks ?? ''}"></div>
+      <div class="outcome-field"><label>CTR (%)</label><input type="number" id="of-ctr_pct-${i}" min="0" max="100" step="0.01" value="${o.ctr_pct ?? ''}"></div>
+      <div class="outcome-field"><label>Conversions</label><input type="number" id="of-conversions-${i}" min="0" value="${o.conversions ?? ''}"></div>
+      <div class="outcome-field"><label>Spend</label><input type="number" id="of-spend-${i}" min="0" step="0.01" value="${o.spend ?? ''}"></div>`;
+  } else if (ch === 'blog_post') {
+    fieldsHtml = `
+      <div class="outcome-field"><label>Page Views</label><input type="number" id="of-page_views-${i}" min="0" value="${o.page_views ?? ''}"></div>
+      <div class="outcome-field"><label>Shares</label><input type="number" id="of-shares-${i}" min="0" value="${o.shares ?? ''}"></div>`;
+  } else {
+    fieldsHtml = `
+      <div class="outcome-field"><label>Impressions</label><input type="number" id="of-impressions-${i}" min="0" value="${o.impressions ?? ''}"></div>
+      <div class="outcome-field"><label>Clicks</label><input type="number" id="of-clicks-${i}" min="0" value="${o.clicks ?? ''}"></div>
+      <div class="outcome-field"><label>Conversions</label><input type="number" id="of-conversions-${i}" min="0" value="${o.conversions ?? ''}"></div>
+      <div class="outcome-field" style="grid-column:1/-1"><label>Notes</label><textarea id="of-notes-${i}">${escHtml(o.notes || '')}</textarea></div>`;
+  }
+
+  formEl.innerHTML = `<div class="outcome-form">
+  <div class="outcome-form-title">Log results</div>
+  <div class="outcome-fields">${fieldsHtml}</div>
+  <div class="outcome-form-actions">
+    <button class="outcome-save-btn" onclick="saveOutcome(${i})">Save</button>
+    <button class="outcome-cancel-btn" onclick="document.getElementById('outcome-form-${i}').style.display='none'">Cancel</button>
+    <span id="outcome-form-err-${i}" class="outcome-form-error"></span>
+  </div>
+</div>`;
+  formEl.style.display = 'block';
+}
+
+async function saveOutcome(i) {
+  const h = _historyRecords[i];
+  if (!h) return;
+  const ch = (h.channel || '').toLowerCase();
+  const errEl = document.getElementById('outcome-form-err-' + i);
+  errEl.textContent = '';
+
+  // Collect all inputs inside this form
+  const formEl = document.getElementById('outcome-form-' + i);
+  const outcome = {};
+  formEl.querySelectorAll('input[id^="of-"], textarea[id^="of-"]').forEach(el => {
+    const key = el.id.replace('of-', '').replace('-' + i, '');
+    const val = el.value.trim();
+    if (val === '') return;
+    outcome[key] = el.type === 'number' ? parseFloat(val) : val;
+  });
+
+  if (!Object.keys(outcome).length) { errEl.textContent = 'Enter at least one field.'; return; }
+
+  const saveBtn = formEl.querySelector('.outcome-save-btn');
+  saveBtn.disabled = true;
+  try {
+    const r = await fetch('/history/' + encodeURIComponent(h.id) + '/outcome', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(outcome),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.detail || r.statusText);
+    }
+    const updated = await r.json();
+    _historyRecords[i] = updated;
+    renderHistory(_historyRecords, _historyRecords.length);
+    loadAccuracy();
+    // Re-open the row
+    const row = document.getElementById('hrow-' + i);
+    if (row) row.classList.add('open');
+  } catch(e) {
+    errEl.textContent = 'Error: ' + e.message;
+    saveBtn.disabled = false;
+  }
+}
+
+function timeAgo(ts) {
+  const d = Date.now() - ts;
+  if (d < 60000)    return Math.floor(d/1000)    + 's ago';
+  if (d < 3600000)  return Math.floor(d/60000)   + 'm ago';
+  if (d < 86400000) return Math.floor(d/3600000) + 'h ago';
+  return Math.floor(d/86400000) + 'd ago';
+}
+function channelLabel(ch) {
+  return ({
+    linkedin:'LinkedIn Post',cold_email:'Cold Email',ad_copy:'Ad Copy',blog_post:'Blog Post',
+    outbound_dm:'LinkedIn DM',sms:'SMS',email:'Cold Email',ad:'Ad Copy',
+    landing_page:'Landing Page',cold_call:'Cold Call',cold_call_script:'Cold Call Script',
+    paid_ad:'Ad Copy',
+  })[ch] || ch;
+}
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ICP Modal
+function openICPModal() {
+  document.getElementById('icpModal').removeAttribute('hidden');
+  document.body.style.overflow = 'hidden';
+  if (activeICP) document.getElementById('rawIcpJson').value = JSON.stringify(activeICP, null, 2);
+}
+function closeICPModal() { document.getElementById('icpModal').setAttribute('hidden',''); document.body.style.overflow = ''; }
+function handleModalBg(e) { if (e.target === document.getElementById('icpModal')) closeICPModal(); }
+function toggleAdvanced() { const s = document.getElementById('advancedSection'); s.style.display = s.style.display === 'none' ? 'block' : 'none'; }
+
+function applyPreset(key) { activeICP = ICPs[key]; saveActiveICP(); closeICPModal(); }
+function applyRawJSON() {
+  try { activeICP = JSON.parse(document.getElementById('rawIcpJson').value.trim()); saveActiveICP(); closeICPModal(); }
+  catch { alert('Invalid JSON. Please check the format.'); }
+}
+function applyGenerated() { if (!generatedICP) return; activeICP = generatedICP; saveActiveICP(); closeICPModal(); }
+
+async function generatePersona() {
+  const btn = document.getElementById('genBtn');
+  const err = document.getElementById('genError');
+  const res = document.getElementById('genResult');
+  const row = document.getElementById('genApplyRow');
+  err.className = 'numi-alert'; res.style.display = 'none'; row.style.display = 'none'; generatedICP = null;
+
+  const seed = document.getElementById('genSeed').value.trim();
+  if (!seed) { showErr(err, 'Describe the persona first.'); return; }
+
+  setLoading(btn, true);
+  try {
+    const body = { seed_description: seed };
+    const ind  = document.getElementById('genIndustry').value.trim();
+    const role = document.getElementById('genRole').value.trim();
+    const stg  = document.getElementById('genStage').value;
+    if (ind)  body.industry     = ind;
+    if (role) body.role         = role;
+    if (stg)  body.company_stage= stg;
+
+    const r = await fetch('/generate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (!r.ok) { const e = await r.json(); throw new Error(e.detail || r.statusText); }
+    generatedICP = await r.json();
+    res.textContent = JSON.stringify(generatedICP, null, 2);
+    res.style.display = 'block';
+    row.style.display = 'block';
+  } catch(e) {
+    showErr(err, 'Error: ' + e.message);
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+// Helpers
+function showErr(el, msg) { el.textContent = msg; el.className = 'numi-alert error'; }
+function setLoading(btn, on) { btn.disabled = on; btn.classList.toggle('numi-loading', on); }
+function scoreColor(s) {
+  if (s >= 75) return 'var(--numi-green)';
+  if (s >= 55) return 'var(--numi-blue-hi)';
+  if (s >= 35) return 'var(--numi-yellow)';
+  return 'var(--numi-red-hi)';
+}
+function scoreBadgeClass(l) {
+  return ({'Very High':'numi-badge--positive','High':'numi-badge--positive','Moderate':'numi-badge--warning','Low':'numi-badge--danger','Very Low':'numi-badge--danger'})[l] || 'numi-badge--warning';
+}
+
+// Preset ICPs
+const ICPs = {
+  'startup-cto': {"name":"Alex Chen – Startup CTO","psychographic":{"primary_ambitions":["Ship fast without breaking things","Build a team that scales","Get to Series B"],"core_fears":["Tech debt killing velocity","Key engineer attrition","Missing product-market fit window"],"identity_statements":["I am the person who keeps the lights on","I bridge business and engineering"],"values":["Pragmatism","Ownership","Speed"],"pain_points":["Constant context-switching","Too many oncall incidents","Pressure from CEO to ship faster"]},"environmental":{"load_level":"overwhelmed","decision_cycle":"solution_aware","team_size":"11-50","industry":"B2B SaaS","role":"CTO","current_pressures":["Quarterly roadmap pressure","Recruiting pipeline","Infrastructure costs"]},"historical":{"solution_awareness":"high","brand_exposure":["GitHub","Linear","Vercel","Datadog"],"past_failures":["Over-engineered microservices too early","Chose wrong ORM","Bad offshore eng contract"],"trust_anchors":["Peer recommendations","Hacker News","Engineering blog posts"],"message_fatigue_level":"high"},"semantic":{"tribal_vocabulary":["ship it","zero-to-one","paved road","golden path","incident","postmortem"],"jargon_to_avoid":["synergy","leverage","digital transformation","best-in-class"],"preferred_communication_style":"direct, technical, no fluff","content_formats_trusted":["case studies","benchmarks","open source repos","technical docs"]}},
+  'mid-market-vp': {"name":"Jordan Rivera – VP Sales","psychographic":{"primary_ambitions":["Hit $5M ARR","Build a repeatable sales motion","Get promoted to CRO"],"core_fears":["Missing quota","Losing top reps","Losing deals to cheaper competitors"],"identity_statements":["I am the revenue engine","I translate product into deals"],"values":["Results","Competition","Loyalty"],"pain_points":["Ramp time for new reps","Lack of pipeline visibility","CRM hygiene issues"]},"environmental":{"load_level":"high","decision_cycle":"evaluating_options","team_size":"51-200","industry":"SaaS","role":"VP Sales","current_pressures":["End of quarter push","New product launch","Comp plan changes"]},"historical":{"solution_awareness":"medium","brand_exposure":["Salesforce","Gong","Outreach","HubSpot"],"past_failures":["Overbuilt sales ops stack","Bad SDR outsourcing","Wrong ICP targeting"],"trust_anchors":["Sales leaders community","G2 reviews","Customer references"],"message_fatigue_level":"very high"},"semantic":{"tribal_vocabulary":["quota","pipeline","ICP","MEDDIC","discovery call","AE","BDR","close rate"],"jargon_to_avoid":["revolutionary","game-changer","paradigm","world-class"],"preferred_communication_style":"ROI-focused, concrete numbers, brief","content_formats_trusted":["ROI calculators","win/loss reports","customer videos","benchmarks"]}},
+  'smb-founder': {"name":"Sam Park – SMB Founder","psychographic":{"primary_ambitions":["Reach profitability","Hire first 10 employees","Stop doing everything myself"],"core_fears":["Running out of runway","Wasting money on wrong tools","Being undercut by a well-funded competitor"],"identity_statements":["I built this from scratch","I wear every hat"],"values":["Frugality","Scrappiness","Customer focus"],"pain_points":["No time to evaluate tools","Can't afford enterprise pricing","Vendor lock-in anxiety"]},"environmental":{"load_level":"overwhelmed","decision_cycle":"problem_aware","team_size":"1-10","industry":"E-commerce","role":"Founder/CEO","current_pressures":["Cash flow","Hiring first ops hire","Holiday season prep"]},"historical":{"solution_awareness":"low","brand_exposure":["Shopify","Stripe","Notion","Zapier"],"past_failures":["Signed annual contract for unused software","Hired wrong freelancer","Premature scaling"],"trust_anchors":["Indie Hackers community","Twitter/X founders","Founder friends"],"message_fatigue_level":"medium"},"semantic":{"tribal_vocabulary":["bootstrapped","default alive","ramen profitable","MRR","churn","side project"],"jargon_to_avoid":["enterprise","compliance","stakeholders","at scale","ROI framework"],"preferred_communication_style":"casual, honest, founder-to-founder","content_formats_trusted":["Twitter threads","personal blog posts","product demos","Reddit threads"]}}
+};
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeICPModal(); });
+
+// ── Brief / Variant mode ──────────────────────────────────────────────────────
+
+let _scoreMode = 'paste'; // 'paste' | 'brief'
+
+function setScoreMode(mode) {
+  _scoreMode = mode;
+  document.getElementById('tabPaste').classList.toggle('active', mode === 'paste');
+  document.getElementById('tabBrief').classList.toggle('active', mode === 'brief');
+  document.getElementById('pasteMode').style.display = mode === 'paste' ? 'block' : 'none';
+  document.getElementById('briefMode').style.display = mode === 'brief' ? 'block' : 'none';
+  // Hide panels from the other mode when switching
+  if (mode === 'paste') {
+    document.getElementById('variantPanel').style.display = 'none';
+  } else {
+    document.getElementById('resultPanel').style.display = 'none';
+  }
+}
+
+async function generateVariants() {
+  const btn = document.getElementById('generateBtn');
+  const errEl = document.getElementById('variantError');
+  const panel = document.getElementById('variantPanel');
+
+  errEl.className = 'numi-alert';
+  errEl.textContent = '';
+
+  const coreMessage = document.getElementById('briefCoreMessage').value.trim();
+  const channel = document.getElementById('briefChannelSelect').value;
+  const contentType = document.getElementById('briefContentType').value;
+
+  if (!coreMessage) {
+    errEl.textContent = 'Enter a core message for the brief.';
+    errEl.className = 'numi-alert error';
+    return;
+  }
+  if (!activeICP) {
+    errEl.textContent = 'Set an ICP first — click "Edit ICP" above.';
+    errEl.className = 'numi-alert error';
+    return;
+  }
+
+  const brief = {
+    core_message: coreMessage,
+    target_emotion: document.getElementById('briefEmotion').value,
+    channel,
+    content_type: contentType,
+    word_count_target: parseInt(document.getElementById('briefWordCount').value, 10) || 150,
+    context_notes: document.getElementById('briefContextNotes').value.trim() || null,
+  };
+
+  setLoading(btn, true);
+  panel.style.display = 'block';
+  panel.innerHTML = '<p class="variant-loading">Generating 5 variants and scoring them all — this takes about 10–15 seconds…</p>';
+
+  try {
+    const r = await fetch('/generate-variants', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ brief, icp: activeICP }),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.detail || r.statusText);
+    }
+    const data = await r.json();
+    panel.innerHTML = renderVariantPanel(data);
+  } catch(e) {
+    panel.style.display = 'none';
+    errEl.textContent = 'Error: ' + e.message;
+    errEl.className = 'numi-alert error';
+  } finally {
+    setLoading(btn, false);
+  }
+}
+
+// Store last variant results for use by "Use this variant" buttons
+let _lastVariants = null;
+let _lastVariantChannel = null;
+
+function renderVariantPanel(data) {
+  _lastVariants = data.variants;
+  _lastVariantChannel = data.channel;
+
+  const top3 = data.variants.filter(v => v.is_top3);
+  const lower = data.variants.filter(v => !v.is_top3);
+
+  const briefSummary = data.brief
+    ? `<span style="color:var(--numi-text-sub)">${escHtml(data.brief.core_message || '')} · ${escHtml(channelLabel(data.channel))}</span>`
+    : '';
+
+  let html = `<div class="variant-panel-label">Top 3 variants ${briefSummary}</div>`;
+
+  // Top 3
+  for (const v of top3) {
+    const color = scoreColor(v.poa_score);
+    const rankClass = v.rank === 1 ? 'variant-card--top1' : v.rank === 2 ? 'variant-card--top2' : 'variant-card--top3';
+    const badgeClass = v.rank === 1 ? 'variant-rank-badge--1' : '';
+    const idx = v.rank - 1; // index into _lastVariants (sorted by rank)
+    html += `<div class="variant-card ${rankClass}">
+  <div class="variant-card-header">
+    <span class="variant-rank-badge ${badgeClass}">#${v.rank}</span>
+    <span class="variant-angle">${escHtml(v.angle)}</span>
+    <span class="variant-score" style="color:${color}">${v.poa_score} <span style="font-size:10px;color:var(--numi-text-muted);font-weight:400">${escHtml(v.poa_label)}</span></span>
+  </div>
+  <div class="variant-content">${escHtml(v.content)}</div>
+  <div class="variant-rationale">${escHtml(v.rationale)}</div>
+  <button class="variant-use-btn" onclick="useVariant(${idx})">Use this variant →</button>
+</div>`;
+  }
+
+  // Show all 5 toggle
+  if (lower.length > 0) {
+    html += `<button class="variant-show-all-btn" id="variantShowAllBtn" onclick="toggleLowerVariants()">Show all 5 variants ▾</button>
+<div class="variant-lower-section" id="variantLowerSection">`;
+    for (const v of lower) {
+      const color = scoreColor(v.poa_score);
+      html += `<div class="variant-card variant-card--lower">
+  <div class="variant-card-header">
+    <span class="variant-rank-badge">#${v.rank}</span>
+    <span class="variant-angle">${escHtml(v.angle)}</span>
+    <span style="font-size:13px;color:var(--numi-red-hi);margin-left:2px">&#x2717;</span>
+    <span class="variant-score" style="color:${color}">${v.poa_score} <span style="font-size:10px;color:var(--numi-text-muted);font-weight:400">${escHtml(v.poa_label)}</span></span>
+  </div>
+  <div class="variant-content">${escHtml(v.content)}</div>
+  <div class="variant-rationale">${escHtml(v.rationale)}</div>
+</div>`;
+    }
+    html += '</div>';
+  }
+
+  return html;
+}
+
+function toggleLowerVariants() {
+  const sec = document.getElementById('variantLowerSection');
+  const btn = document.getElementById('variantShowAllBtn');
+  if (!sec) return;
+  const open = sec.classList.toggle('open');
+  if (btn) btn.textContent = open ? 'Hide variants 4\u20135 \u25b4' : 'Show all 5 variants \u25be';
+}
+
+function useVariant(idx) {
+  if (!_lastVariants || !_lastVariants[idx]) return;
+  const v = _lastVariants[idx];
+  document.getElementById('contentInput').value = v.content;
+  const sel = document.getElementById('channelSelect');
+  if (_lastVariantChannel) {
+    for (let opt of sel.options) { if (opt.value === _lastVariantChannel) { sel.value = _lastVariantChannel; break; } }
+  }
+  setScoreMode('paste');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  runScore();
+}
+</script>
+</body>
+</html>

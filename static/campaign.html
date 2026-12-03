@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - Campaign Simulator</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  /* ── Page layout ── */
+  .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 28px 0 22px;
+    border-bottom: 1px solid var(--numi-border);
+  }
+
+  main { padding: 36px 0 80px; }
+
+  /* ── Step header ── */
+  .step-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .step-number {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--numi-accent);
+    color: #fff;
+    font-size: 11px; font-weight: 700;
+    font-family: var(--numi-font-mono);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--numi-text);
+  }
+
+  .step-sub {
+    font-size: 12px;
+    color: var(--numi-text-muted);
+    margin-top: 1px;
+  }
+
+  /* ── Section spacing ── */
+  .sim-section { margin-bottom: 28px; }
+
+  /* ── Variant tabs ── */
+  .variant-tabs {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .variant-tab {
+    padding: 5px 14px;
+    border-radius: var(--numi-radius-md);
+    font-size: 12px; font-weight: 600;
+    font-family: var(--numi-font);
+    cursor: pointer;
+    border: 1px solid var(--numi-border-mid);
+    background: var(--numi-bg-raised);
+    color: var(--numi-text-muted);
+    transition: all var(--numi-transition);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .variant-tab:hover { color: var(--numi-text); border-color: var(--numi-border-strong); }
+
+  .variant-tab.active {
+    background: var(--numi-accent);
+    border-color: var(--numi-accent);
+    color: #fff;
+  }
+
+  .variant-tab .remove-btn {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    border: none;
+    cursor: pointer;
+    font-size: 10px;
+    color: inherit;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .variant-tab .remove-btn:hover { background: rgba(255,255,255,0.4); }
+
+  .variant-tab:not(.active) .remove-btn {
+    background: rgba(0,0,0,0.08);
+  }
+
+  .variant-tab:not(.active) .remove-btn:hover { background: rgba(0,0,0,0.18); }
+
+  .add-variant-btn {
+    padding: 5px 12px;
+    border-radius: var(--numi-radius-md);
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    border: 1px dashed var(--numi-border-mid);
+    background: transparent;
+    color: var(--numi-text-muted);
+    font-family: var(--numi-font);
+    transition: all var(--numi-transition);
+  }
+
+  .add-variant-btn:hover {
+    border-color: var(--numi-accent);
+    color: var(--numi-accent-hi);
+    background: var(--numi-accent-subtle);
+  }
+
+  .add-variant-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* ── Variant panels ── */
+  .variant-panel { display: none; }
+  .variant-panel.active { display: block; }
+
+  /* ── ICP configurator tabs ── */
+  .icp-mode-tabs {
+    display: flex; gap: 0;
+    border: 1px solid var(--numi-border-mid);
+    border-radius: var(--numi-radius-md);
+    overflow: hidden;
+    margin-bottom: 16px;
+    width: fit-content;
+  }
+
+  .icp-mode-tab {
+    padding: 7px 18px;
+    font-size: 12px; font-weight: 600;
+    font-family: var(--numi-font);
+    cursor: pointer;
+    border: none;
+    border-right: 1px solid var(--numi-border-mid);
+    background: var(--numi-bg-raised);
+    color: var(--numi-text-muted);
+    transition: all var(--numi-transition);
+  }
+
+  .icp-mode-tab:last-child { border-right: none; }
+
+  .icp-mode-tab:hover { background: var(--numi-bg-overlay); color: var(--numi-text); }
+
+  .icp-mode-tab.active {
+    background: var(--numi-accent-dim);
+    color: var(--numi-accent-hi);
+  }
+
+  .icp-panel { display: none; }
+  .icp-panel.active { display: block; }
+
+  /* ── ICP build form grid ── */
+  .icp-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) { .icp-form-grid { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 12px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  @media (max-width: 500px) { .field-row { grid-template-columns: 1fr; } }
+
+  /* ── ICP preview ── */
+  .icp-preview {
+    background: var(--numi-bg-overlay);
+    border: 1px solid var(--numi-accent-border);
+    border-radius: var(--numi-radius-lg);
+    padding: 12px 16px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .icp-preview.visible { display: block; }
+
+  .icp-preview-name {
+    font-size: 13px; font-weight: 600;
+    color: var(--numi-accent-hi);
+    margin-bottom: 6px;
+  }
+
+  .icp-preview-attrs {
+    display: flex; flex-wrap: wrap; gap: 5px;
+  }
+
+  /* ── Run bar ── */
+  .run-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--numi-bg-raised);
+    border-top: 1px solid var(--numi-border);
+    padding: 14px 0;
+    z-index: 10;
+    margin: 0 -24px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .run-bar-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .run-summary {
+    flex: 1;
+    font-size: 12px;
+    color: var(--numi-text-muted);
+    font-family: var(--numi-font-mono);
+  }
+
+  /* ── Results section ── */
+  #results-section { display: none; }
+  #results-section.visible { display: block; }
+
+  .results-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  /* ── Result cards ── */
+  .result-cards { display: grid; gap: 12px; }
+
+  .result-card {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    overflow: hidden;
+    transition: border-color var(--numi-transition);
+  }
+
+  .result-card:hover { border-color: var(--numi-border-mid); }
+
+  .result-card--winner {
+    border-color: var(--numi-green-border);
+  }
+
+  .result-card-header {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .result-rank {
+    text-align: center;
+  }
+
+  .result-rank-num {
+    font-size: 20px; font-weight: 700;
+    font-family: var(--numi-font-mono);
+    color: var(--numi-text-muted);
+    line-height: 1;
+  }
+
+  .result-card--winner .result-rank-num {
+    color: var(--numi-green);
+  }
+
+  .result-rank-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--numi-green);
+    margin-top: 2px;
+  }
+
+  .result-meta {
+    min-width: 0;
+  }
+
+  .result-variant-name {
+    font-size: 13px; font-weight: 600;
+    color: var(--numi-text);
+    margin-bottom: 4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .result-copy-preview {
+    font-size: 11px;
+    color: var(--numi-text-muted);
+    font-family: var(--numi-font-mono);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .result-score-col {
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .result-score-ring {
+    position: relative;
+    width: 60px; height: 60px;
+    flex-shrink: 0;
+  }
+
+  .result-score-ring svg { transform: rotate(-90deg); }
+
+  .result-score-ring-inner {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .result-score-num {
+    font-size: 17px; font-weight: 700;
+    font-family: var(--numi-font-mono);
+    line-height: 1;
+    display: block;
+  }
+
+  .result-score-unit {
+    font-size: 8px;
+    color: var(--numi-text-muted);
+    font-family: var(--numi-font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  .result-expand-icon {
+    font-size: 12px;
+    color: var(--numi-text-muted);
+    transition: transform var(--numi-transition);
+  }
+
+  .result-card.expanded .result-expand-icon {
+    transform: rotate(180deg);
+  }
+
+  /* ── Result detail (expanded) ── */
+  .result-detail {
+    display: none;
+    border-top: 1px solid var(--numi-border);
+    padding: 16px 20px;
+    background: var(--numi-bg);
+  }
+
+  .result-card.expanded .result-detail { display: block; }
+
+  .result-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 600px) { .result-detail-grid { grid-template-columns: 1fr; } }
+
+  .dim-mini {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-lg);
+    padding: 10px 12px;
+  }
+
+  .dim-mini-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .dim-mini-name {
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--numi-text-muted);
+  }
+
+  .dim-mini-score {
+    font-size: 14px; font-weight: 700;
+    font-family: var(--numi-font-mono);
+  }
+
+  .dim-mini-explanation {
+    font-size: 11px;
+    color: var(--numi-text-muted);
+    line-height: 1.5;
+  }
+
+  .result-insights {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 600px) { .result-insights { grid-template-columns: 1fr; } }
+
+  /* ── Overall explanation ── */
+  .result-overall-explanation {
+    background: var(--numi-bg-overlay);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-lg);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--numi-text-sub);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  /* ── Export button ── */
+  @media print {
+    .run-bar, header .numi-nav-back, .numi-btn-row, .variant-tabs, .add-variant-btn,
+    .icp-mode-tabs, .step-header button, #run-btn-row, .result-expand-icon,
+    .result-detail { display: block !important; }
+    .result-card { page-break-inside: avoid; }
+    .run-bar { position: static; border: none; }
+  }
+
+  /* ── Loading overlay on result cards ── */
+  .result-card--loading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .result-placeholder {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 20px;
+  }
+
+  .mini-spinner {
+    width: 16px; height: 16px;
+    border: 2px solid var(--numi-border-mid);
+    border-top-color: var(--numi-accent);
+    border-radius: 50%;
+    animation: numi-spin 0.65s linear infinite;
+    flex-shrink: 0;
+  }
+
+  .result-placeholder-text {
+    font-size: 12px;
+    color: var(--numi-text-muted);
+    font-family: var(--numi-font-mono);
+  }
+
+  /* ── Comparison bar ── */
+  .comparison-bar-track {
+    height: 6px;
+    background: var(--numi-bg-sunken);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .comparison-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.9s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── Score mini-bar in header ── */
+  .result-score-bar-wrap {
+    flex: 1;
+    min-width: 60px;
+  }
+
+  .result-score-bar-label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 4px;
+  }
+
+  .result-score-badge {
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  /* ── Generate ICP in panel ── */
+  .gen-result-preview {
+    background: var(--numi-accent-subtle);
+    border: 1px solid var(--numi-accent-border);
+    border-radius: var(--numi-radius-lg);
+    padding: 12px 16px;
+    margin-top: 12px;
+    display: none;
+    font-size: 12px;
+    color: var(--numi-text-sub);
+  }
+
+  .gen-result-preview.visible { display: block; }
+
+  .gen-result-name {
+    font-weight: 700;
+    color: var(--numi-accent-hi);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  /* ── Report heading ── */
+  .report-title {
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .report-meta {
+    font-size: 12px;
+    color: var(--numi-text-muted);
+    font-family: var(--numi-font-mono);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="numi-logo">⚡</div>
+    <div class="numi-logo-text">
+      <h1>Numi</h1>
+      <p>Campaign Simulator</p>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+      <div class="numi-status">
+        <div class="numi-status-dot numi-status-dot--online" id="statusDot"></div>
+        <span id="statusText" style="font-family:var(--numi-font-mono);font-size:12px;color:var(--numi-text-muted)">Checking…</span>
+      </div>
+      <a href="/" class="numi-nav-back" style="margin-left:8px">← Engine</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── STEP 1: Campaign Variants ── -->
+    <div class="sim-section">
+      <div class="step-header">
+        <div class="step-number">1</div>
+        <div>
+          <div class="step-title">Campaign Variants</div>
+          <div class="step-sub">Paste up to 5 ad or copy variants to test simultaneously</div>
+        </div>
+      </div>
+
+      <div class="numi-card">
+        <div class="field-row" style="margin-bottom:14px">
+          <div class="field">
+            <label class="numi-label">Campaign name <span class="numi-label-hint">(optional)</span></label>
+            <input id="campaignName" class="numi-input" type="text" placeholder="e.g. Q2 LinkedIn Push" />
+          </div>
+          <div class="field">
+            <label class="numi-label">Channel</label>
+            <select id="campaignChannel" class="numi-select">
+              <option value="email">Email</option>
+              <option value="linkedin" selected>LinkedIn</option>
+              <option value="paid_ad">Paid Ad</option>
+              <option value="landing_page">Landing Page</option>
+              <option value="cold_call_script">Cold Call Script</option>
+              <option value="sms">SMS</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="variant-tabs" id="variantTabs"></div>
+
+        <div id="variantPanels"></div>
+
+        <div style="margin-top:10px">
+          <button class="add-variant-btn" id="addVariantBtn" onclick="addVariant()">+ Add Variant</button>
+          <span style="font-size:11px;color:var(--numi-text-muted);margin-left:10px" id="variantCount">1 of 5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: ICP Configurator ── -->
+    <div class="sim-section">
+      <div class="step-header">
+        <div class="step-number">2</div>
+        <div>
+          <div class="step-title">ICP Configurator</div>
+          <div class="step-sub">Define the target persona to simulate against</div>
+        </div>
+      </div>
+
+      <div class="numi-card">
+        <div class="icp-mode-tabs">
+          <button class="icp-mode-tab active" onclick="switchICPMode('preset')">Use Preset</button>
+          <button class="icp-mode-tab" onclick="switchICPMode('build')">Build Custom</button>
+          <button class="icp-mode-tab" onclick="switchICPMode('generate')">Generate with AI</button>
+        </div>
+
+        <!-- Preset panel -->
+        <div class="icp-panel active" id="icp-panel-preset">
+          <div class="numi-example-strip">
+            <button class="numi-example-btn" onclick="loadPreset('startup-cto')">Startup CTO</button>
+            <button class="numi-example-btn" onclick="loadPreset('mid-market-vp')">VP Sales</button>
+            <button class="numi-example-btn" onclick="loadPreset('smb-founder')">SMB Founder</button>
+            <button class="numi-example-btn" onclick="loadPreset('demand-gen-mgr')">Demand Gen Manager</button>
+            <button class="numi-example-btn" onclick="loadPreset('series-b-cmo')">Series B CMO</button>
+          </div>
+          <div class="icp-preview" id="preset-preview"></div>
+        </div>
+
+        <!-- Build panel -->
+        <div class="icp-panel" id="icp-panel-build">
+          <div class="field-row" style="margin-bottom:12px">
+            <div class="field">
+              <label class="numi-label">Persona name</label>
+              <input id="buildName" class="numi-input" type="text" placeholder="e.g. Alex Chen – Growth Lead" oninput="onBuildChange()" />
+            </div>
+            <div class="field">
+              <label class="numi-label">Role</label>
+              <input id="buildRole" class="numi-input" type="text" placeholder="e.g. Head of Demand Gen" oninput="onBuildChange()" />
+            </div>
+          </div>
+          <div class="field-row" style="margin-bottom:12px">
+            <div class="field">
+              <label class="numi-label">Industry</label>
+              <input id="buildIndustry" class="numi-input" type="text" placeholder="e.g. B2B SaaS" oninput="onBuildChange()" />
+            </div>
+            <div class="field">
+              <label class="numi-label">Company size</label>
+              <select id="buildTeamSize" class="numi-select" onchange="onBuildChange()">
+                <option value="solo">Solo / Freelance</option>
+                <option value="2-10">2–10</option>
+                <option value="11-50">11–50</option>
+                <option value="51-200" selected>51–200</option>
+                <option value="200+">200+</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row" style="margin-bottom:12px">
+            <div class="field">
+              <label class="numi-label">Load level</label>
+              <select id="buildLoad" class="numi-select" onchange="onBuildChange()">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high" selected>High</option>
+                <option value="overwhelmed">Overwhelmed</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="numi-label">Decision cycle</label>
+              <select id="buildDecision" class="numi-select" onchange="onBuildChange()">
+                <option value="unaware">Unaware</option>
+                <option value="problem-aware">Problem-aware</option>
+                <option value="solution-aware" selected>Solution-aware</option>
+                <option value="vendor-evaluating">Vendor-evaluating</option>
+                <option value="ready-to-buy">Ready to buy</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label class="numi-label">Primary ambitions <span class="numi-label-hint">(comma-separated)</span></label>
+            <input id="buildAmbitions" class="numi-input" type="text" placeholder="e.g. Hit pipeline targets, reduce CAC, get promoted" oninput="onBuildChange()" />
+          </div>
+          <div class="field">
+            <label class="numi-label">Core fears <span class="numi-label-hint">(comma-separated)</span></label>
+            <input id="buildFears" class="numi-input" type="text" placeholder="e.g. Missing quota, wasting budget on wrong channels" oninput="onBuildChange()" />
+          </div>
+          <div class="field">
+            <label class="numi-label">Pain points <span class="numi-label-hint">(comma-separated)</span></label>
+            <input id="buildPains" class="numi-input" type="text" placeholder="e.g. No pre-launch validation, 60-day feedback loop" oninput="onBuildChange()" />
+          </div>
+          <div class="field">
+            <label class="numi-label">Tribal vocabulary <span class="numi-label-hint">(comma-separated)</span></label>
+            <input id="buildVocab" class="numi-input" type="text" placeholder="e.g. pipeline velocity, CAC payback, demand gen, ICP fit" oninput="onBuildChange()" />
+          </div>
+          <div class="field">
+            <label class="numi-label">Message fatigue</label>
+            <select id="buildFatigue" class="numi-select" onchange="onBuildChange()">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high" selected>High</option>
+              <option value="numb">Numb</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Generate panel -->
+        <div class="icp-panel" id="icp-panel-generate">
+          <div class="field">
+            <label class="numi-label">Describe the persona in a sentence</label>
+            <div class="numi-example-strip">
+              <button class="numi-example-btn" onclick="fillGenSeed('demandgen')">Demand Gen Manager</button>
+              <button class="numi-example-btn" onclick="fillGenSeed('cmo')">Series B CMO</button>
+              <button class="numi-example-btn" onclick="fillGenSeed('pmm')">PMM</button>
+            </div>
+            <textarea id="genSeedCampaign" class="numi-textarea" rows="2"
+              placeholder="e.g. Head of Demand Gen at a 100-person Series B SaaS company, under pressure to reduce CAC before next board meeting…"></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="numi-label">Industry <span class="numi-label-hint">(optional)</span></label>
+              <input id="genIndustryCampaign" class="numi-input" type="text" placeholder="e.g. B2B SaaS" />
+            </div>
+            <div class="field">
+              <label class="numi-label">Role <span class="numi-label-hint">(optional)</span></label>
+              <input id="genRoleCampaign" class="numi-input" type="text" placeholder="e.g. Head of Demand Gen" />
+            </div>
+          </div>
+          <div id="genCampaignError" class="numi-alert"></div>
+          <button class="numi-btn numi-btn--secondary numi-btn--sm" id="genCampaignBtn" onclick="generateICP()">
+            <span class="numi-spinner" style="border-color:rgba(0,0,0,0.15);border-top-color:var(--numi-accent)"></span>
+            <span class="numi-btn-label">Generate Persona</span>
+          </button>
+          <div class="gen-result-preview" id="genResultPreview"></div>
+        </div>
+
+        <!-- ICP active indicator -->
+        <div id="icpActiveBar" style="display:none;margin-top:14px;padding:10px 14px;background:var(--numi-green-dim);border:1px solid var(--numi-green-border);border-radius:var(--numi-radius-md);font-size:12px;color:var(--numi-green-hi);display:flex;align-items:center;gap:8px">
+          <span>✓</span>
+          <span id="icpActiveName"></span>
+          <button onclick="clearICP()" style="margin-left:auto;font-size:11px;background:none;border:none;cursor:pointer;color:var(--numi-green-hi);text-decoration:underline">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Run button ── -->
+    <div id="run-btn-row" style="margin-bottom:32px">
+      <div id="runError" class="numi-alert"></div>
+      <div class="numi-btn-row">
+        <button class="numi-btn numi-btn--primary" id="runBtn" onclick="runSimulation()">
+          <span class="numi-spinner"></span>
+          <span class="numi-btn-label" id="runBtnLabel">Run Simulation</span>
+        </button>
+        <span id="runHint" style="font-size:12px;color:var(--numi-text-muted);align-self:center"></span>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Results ── -->
+    <div id="results-section">
+      <div class="results-header">
+        <div>
+          <div class="numi-page-eyebrow">📊 Simulation Results</div>
+          <div class="report-title" id="reportTitle">Campaign Report</div>
+          <div class="report-meta" id="reportMeta"></div>
+        </div>
+        <div class="numi-btn-row">
+          <button class="numi-btn numi-btn--secondary numi-btn--sm" onclick="window.print()">Export Report</button>
+        </div>
+      </div>
+      <div class="result-cards" id="resultCards"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Sticky run bar removed - using inline button instead -->
+
+<script>
+const API = '';
+
+// ──────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────
+
+let variants = [];       // [{id, label, content}]
+let activeVariant = 0;
+let currentICP = null;   // ICPProfile object
+let icpMode = 'preset';
+
+// ──────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkHealth();
+  addVariant();  // start with 1 variant
+});
+
+async function checkHealth() {
+  try {
+    const r = await fetch(API + '/health');
+    await r.json();
+    document.getElementById('statusDot').className = 'numi-status-dot numi-status-dot--online';
+    document.getElementById('statusText').textContent = 'API online';
+  } catch {
+    document.getElementById('statusDot').className = 'numi-status-dot numi-status-dot--offline';
+    document.getElementById('statusText').textContent = 'API offline';
+  }
+}
+
+// ──────────────────────────────────────────────
+// VARIANTS
+// ──────────────────────────────────────────────
+
+let variantSeq = 0;
+
+function addVariant() {
+  if (variants.length >= 5) return;
+  variantSeq++;
+  const id = 'v' + variantSeq;
+  const label = 'Variant ' + String.fromCharCode(64 + variants.length + 1);
+  variants.push({ id, label });
+  renderVariantTabs();
+  renderVariantPanels();
+  switchVariant(variants.length - 1);
+  updateVariantCount();
+}
+
+function removeVariant(idx) {
+  if (variants.length <= 1) return;
+  variants.splice(idx, 1);
+  activeVariant = Math.min(activeVariant, variants.length - 1);
+  renderVariantTabs();
+  renderVariantPanels();
+  switchVariant(activeVariant);
+  updateVariantCount();
+}
+
+function switchVariant(idx) {
+  activeVariant = idx;
+  document.querySelectorAll('.variant-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.variant-panel').forEach((p, i) => {
+    p.classList.toggle('active', i === idx);
+  });
+}
+
+function renderVariantTabs() {
+  const container = document.getElementById('variantTabs');
+  container.innerHTML = variants.map((v, i) => `
+    <button class="variant-tab" onclick="switchVariant(${i})">
+      ${v.label}
+      ${variants.length > 1 ? `<button class="remove-btn" onclick="event.stopPropagation();removeVariant(${i})" title="Remove">×</button>` : ''}
+    </button>
+  `).join('');
+}
+
+function renderVariantPanels() {
+  const container = document.getElementById('variantPanels');
+  container.innerHTML = variants.map((v, i) => `
+    <div class="variant-panel" id="panel-${v.id}">
+      <div class="numi-example-strip" style="margin-bottom:8px">
+        <button class="numi-example-btn" onclick="fillVariantExample(${i}, 'saas')">SaaS cold email</button>
+        <button class="numi-example-btn" onclick="fillVariantExample(${i}, 'linkedin')">LinkedIn message</button>
+        <button class="numi-example-btn" onclick="fillVariantExample(${i}, 'ad')">Paid ad</button>
+        <button class="numi-example-btn" onclick="fillVariantExample(${i}, 'lp')">Landing page headline</button>
+      </div>
+      <textarea
+        class="numi-textarea numi-textarea--mono"
+        id="variantText-${v.id}"
+        rows="5"
+        placeholder="Paste your ${v.label.toLowerCase()} copy here…"
+        oninput="updateRunHint()"
+      ></textarea>
+    </div>
+  `).join('');
+}
+
+function updateVariantCount() {
+  document.getElementById('variantCount').textContent = `${variants.length} of 5`;
+  const addBtn = document.getElementById('addVariantBtn');
+  addBtn.disabled = variants.length >= 5;
+}
+
+function getVariantTexts() {
+  return variants.map(v => ({
+    label: v.label,
+    content: document.getElementById('variantText-' + v.id)?.value?.trim() || ''
+  }));
+}
+
+const VARIANT_EXAMPLES = {
+  saas:     `We help Series A-B SaaS companies close the gap between their pipeline and quota - without adding headcount. Most of our customers see a 30% lift in win rates within 90 days. Worth a 15-min call?`,
+  linkedin: `Hi [Name] - saw you're leading demand gen at [Company]. Quick question: how are you validating messaging before you commit ad spend? Most teams we talk to are flying blind until the data comes back 60 days later. We built something that gives you a score in 30 seconds. Happy to show you how it works.`,
+  ad:       `Stop wasting ad budget on messaging that doesn't land. Numi scores your copy against your exact ICP in seconds - before you spend a dollar. See why 300+ demand gen teams trust Numi.`,
+  lp:       `Know exactly how your ICP responds to your copy - before you spend. Numi simulates your target persona and ranks your variants by Probability of Action. No more guessing.`,
+};
+
+function fillVariantExample(idx, key) {
+  const v = variants[idx];
+  if (!v) return;
+  const el = document.getElementById('variantText-' + v.id);
+  if (el) el.value = VARIANT_EXAMPLES[key] || '';
+  updateRunHint();
+}
+
+function updateRunHint() {
+  const texts = getVariantTexts().filter(v => v.content);
+  const hint = document.getElementById('runHint');
+  if (!hint) return;
+  if (texts.length === 0) {
+    hint.textContent = 'Add copy to at least 1 variant to run';
+  } else if (!currentICP) {
+    hint.textContent = `${texts.length} variant${texts.length > 1 ? 's' : ''} ready - select an ICP to run`;
+  } else {
+    hint.textContent = `${texts.length} variant${texts.length > 1 ? 's' : ''} × ${currentICP.name} - ready`;
+  }
+}
+
+// ──────────────────────────────────────────────
+// ICP MODE SWITCHING
+// ──────────────────────────────────────────────
+
+function switchICPMode(mode) {
+  icpMode = mode;
+  document.querySelectorAll('.icp-mode-tab').forEach((t, i) => {
+    const modes = ['preset', 'build', 'generate'];
+    t.classList.toggle('active', modes[i] === mode);
+  });
+  document.querySelectorAll('.icp-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('icp-panel-' + mode).classList.add('active');
+}
+
+// ──────────────────────────────────────────────
+// ICP - PRESETS
+// ──────────────────────────────────────────────
+
+const PRESETS = {
+  'startup-cto': {
+    name: 'Alex Chen – Startup CTO',
+    psychographic: {
+      primary_ambitions: ['Ship fast without breaking things', 'Build a team that scales', 'Get to Series B'],
+      core_fears: ['Tech debt killing velocity', 'Key engineer attrition', 'Missing product-market fit window'],
+      identity_statements: ['I bridge business and engineering', 'I am the person who keeps the lights on'],
+      values: ['Pragmatism', 'Ownership', 'Speed'],
+      pain_points: ['Constant context-switching', 'Too many oncall incidents', 'Pressure from CEO to ship faster']
+    },
+    environmental: {
+      load_level: 'overwhelmed', decision_cycle: 'solution-aware',
+      team_size: '11-50', industry: 'B2B SaaS', role: 'CTO',
+      current_pressures: ['Quarterly roadmap pressure', 'Recruiting pipeline', 'Infrastructure costs']
+    },
+    historical: {
+      solution_awareness: 'high',
+      brand_exposure: ['GitHub', 'Linear', 'Vercel', 'Datadog'],
+      past_failures: ['Over-engineered microservices too early', 'Bad offshore eng contract'],
+      trust_anchors: ['Peer recommendations', 'Hacker News', 'Engineering blog posts'],
+      message_fatigue_level: 'high'
+    },
+    semantic: {
+      tribal_vocabulary: ['ship it', 'zero-to-one', 'paved road', 'incident', 'postmortem'],
+      jargon_to_avoid: ['synergy', 'leverage', 'digital transformation'],
+      preferred_communication_style: 'direct, technical, no fluff',
+      content_formats_trusted: ['case studies', 'benchmarks', 'technical docs']
+    }
+  },
+  'mid-market-vp': {
+    name: 'Jordan Rivera – VP Sales',
+    psychographic: {
+      primary_ambitions: ['Hit $5M ARR', 'Build a repeatable sales motion', 'Get promoted to CRO'],
+      core_fears: ['Missing quota', 'Losing top reps', 'Losing deals to cheaper competitors'],
+      identity_statements: ['I am the revenue engine', 'I translate product into deals'],
+      values: ['Results', 'Competition', 'Loyalty'],
+      pain_points: ['Ramp time for new reps', 'Lack of pipeline visibility', 'CRM hygiene issues']
+    },
+    environmental: {
+      load_level: 'high', decision_cycle: 'vendor-evaluating',
+      team_size: '51-200', industry: 'SaaS', role: 'VP Sales',
+      current_pressures: ['End of quarter push', 'New product launch', 'Comp plan changes']
+    },
+    historical: {
+      solution_awareness: 'moderate',
+      brand_exposure: ['Salesforce', 'Gong', 'Outreach', 'HubSpot'],
+      past_failures: ['Overbuilt sales ops stack', 'Bad SDR outsourcing'],
+      trust_anchors: ['Sales leaders community', 'G2 reviews', 'Customer references'],
+      message_fatigue_level: 'numb'
+    },
+    semantic: {
+      tribal_vocabulary: ['quota', 'pipeline', 'ICP', 'MEDDIC', 'close rate', 'AE', 'BDR'],
+      jargon_to_avoid: ['revolutionary', 'game-changer', 'paradigm'],
+      preferred_communication_style: 'ROI-focused, concrete numbers, brief',
+      content_formats_trusted: ['ROI calculators', 'win/loss reports', 'customer videos']
+    }
+  },
+  'smb-founder': {
+    name: 'Sam Park – SMB Founder',
+    psychographic: {
+      primary_ambitions: ['Reach profitability', 'Hire first 10 employees', 'Stop doing everything myself'],
+      core_fears: ['Running out of runway', 'Wasting money on wrong tools', 'Being undercut by a competitor'],
+      identity_statements: ['I built this from scratch', 'I wear every hat'],
+      values: ['Frugality', 'Scrappiness', 'Customer focus'],
+      pain_points: ['No time to evaluate tools', "Can't afford enterprise pricing", 'Vendor lock-in anxiety']
+    },
+    environmental: {
+      load_level: 'overwhelmed', decision_cycle: 'problem-aware',
+      team_size: '2-10', industry: 'E-commerce', role: 'Founder/CEO',
+      current_pressures: ['Cash flow', 'Hiring first ops hire', 'Holiday season prep']
+    },
+    historical: {
+      solution_awareness: 'basic',
+      brand_exposure: ['Shopify', 'Stripe', 'Notion', 'Zapier'],
+      past_failures: ['Signed annual contract for unused software', 'Premature scaling'],
+      trust_anchors: ['Indie Hackers', 'Twitter founders', 'Founder friends'],
+      message_fatigue_level: 'medium'
+    },
+    semantic: {
+      tribal_vocabulary: ['bootstrapped', 'default alive', 'ramen profitable', 'MRR', 'churn'],
+      jargon_to_avoid: ['enterprise', 'compliance', 'stakeholders', 'at scale'],
+      preferred_communication_style: 'casual, honest, founder-to-founder',
+      content_formats_trusted: ['Twitter threads', 'personal blog posts', 'product demos']
+    }
+  },
+  'demand-gen-mgr': {
+    name: 'Maya Patel – Demand Gen Manager',
+    psychographic: {
+      primary_ambitions: ['Reduce CAC by 20%', 'Build a pipeline machine', 'Get promoted to Director'],
+      core_fears: ['Launching campaigns with messaging that misses', 'Budget cut if pipeline misses', 'Being blamed for low MQL quality'],
+      identity_statements: ["I'm the person who fills the pipeline", 'I connect brand to revenue'],
+      values: ['Measurability', 'Efficiency', 'Speed-to-market'],
+      pain_points: ['No pre-launch validation', '$50K/quarter burned on bad messaging', '60-day feedback loop from A/B tests']
+    },
+    environmental: {
+      load_level: 'high', decision_cycle: 'solution-aware',
+      team_size: '51-200', industry: 'B2B SaaS', role: 'Demand Generation Manager',
+      current_pressures: ['Board wants 40% pipeline growth', 'New campaign series launching Q2', 'Sales complaining about MQL quality']
+    },
+    historical: {
+      solution_awareness: 'moderate',
+      brand_exposure: ['Wynter', 'HubSpot', 'LinkedIn Ads', 'Marketo'],
+      past_failures: ['Wynter test took 2 weeks and cost $3K', 'A/B test wasted $15K before signal'],
+      trust_anchors: ['Demand gen community Slack', 'Peer recommendations', 'Case studies with real numbers'],
+      message_fatigue_level: 'high'
+    },
+    semantic: {
+      tribal_vocabulary: ['pipeline velocity', 'CAC payback', 'MQL', 'SQLs', 'intent data', 'demand gen', 'top-of-funnel'],
+      jargon_to_avoid: ['synergy', 'leverage', 'world-class', 'best-in-class'],
+      preferred_communication_style: 'direct, data-driven, ROI-first',
+      content_formats_trusted: ['ROI calculators', 'peer case studies', 'short punchy bullets']
+    }
+  },
+  'series-b-cmo': {
+    name: 'Lisa Zhang – Series B CMO',
+    psychographic: {
+      primary_ambitions: ['3x pipeline before Series C', 'Build brand as a category leader', 'Hire a world-class team'],
+      core_fears: ['Missing pipeline goals before next raise', 'Being outmarketed by better-funded competitors', 'Burn rate outpacing revenue growth'],
+      identity_statements: ['I own the narrative', 'I build markets, not just campaigns'],
+      values: ['Leverage', 'Category creation', 'Speed at scale'],
+      pain_points: ['Too many channels, not enough signal', 'Messaging inconsistency across team', 'Long time-to-insight from campaign data']
+    },
+    environmental: {
+      load_level: 'high', decision_cycle: 'vendor-evaluating',
+      team_size: '51-200', industry: 'B2B SaaS', role: 'CMO',
+      current_pressures: ['Series C in 12 months', 'Expanding into EMEA', 'Org growth from 4 to 12 in marketing']
+    },
+    historical: {
+      solution_awareness: 'expert',
+      brand_exposure: ['Wynter', 'Optimizely', 'Gong', 'Salesforce'],
+      past_failures: ['Expensive research panel that was too slow', 'Over-indexed on brand before demand'],
+      trust_anchors: ['CMO peer network', 'Revenue benchmarks', 'Case studies from similar stage companies'],
+      message_fatigue_level: 'high'
+    },
+    semantic: {
+      tribal_vocabulary: ['GTM motion', 'category POV', 'pipeline coverage', 'win rate', 'message-market fit'],
+      jargon_to_avoid: ['digital transformation', 'disruptive', 'innovative', 'end-to-end'],
+      preferred_communication_style: 'strategic, vision-first, data-backed',
+      content_formats_trusted: ['strategic narratives', 'revenue benchmarks', 'category reports']
+    }
+  }
+};
+
+function loadPreset(key) {
+  const icp = PRESETS[key];
+  if (!icp) return;
+  setActiveICP(icp);
+  const preview = document.getElementById('preset-preview');
+  preview.innerHTML = renderICPPreview(icp);
+  preview.classList.add('visible');
+}
+
+function renderICPPreview(icp) {
+  const env = icp.environmental || {};
+  const chips = (arr) => (arr || []).slice(0, 4).map(v => `<span class="numi-chip">${v}</span>`).join('');
+  return `
+    <div class="icp-preview-name">✓ ${icp.name}</div>
+    <div class="icp-preview-attrs">
+      ${env.role ? `<span class="numi-chip">${env.role}</span>` : ''}
+      ${env.industry ? `<span class="numi-chip">${env.industry}</span>` : ''}
+      ${env.team_size ? `<span class="numi-chip">${env.team_size} employees</span>` : ''}
+      ${env.load_level ? `<span class="numi-chip">Load: ${env.load_level}</span>` : ''}
+      ${env.decision_cycle ? `<span class="numi-chip">${env.decision_cycle}</span>` : ''}
+    </div>
+    <div style="margin-top:6px" class="icp-preview-attrs">
+      ${chips((icp.psychographic || {}).pain_points)}
+    </div>
+  `;
+}
+
+// ──────────────────────────────────────────────
+// ICP - BUILD CUSTOM
+// ──────────────────────────────────────────────
+
+function onBuildChange() {
+  const name = document.getElementById('buildName').value.trim();
+  if (!name) { currentICP = null; updateICPBar(); updateRunHint(); return; }
+  const toArr = (s) => s.split(',').map(x => x.trim()).filter(Boolean);
+  const icp = {
+    name: name || 'Custom Persona',
+    psychographic: {
+      primary_ambitions: toArr(document.getElementById('buildAmbitions').value),
+      core_fears: toArr(document.getElementById('buildFears').value),
+      identity_statements: [],
+      values: [],
+      pain_points: toArr(document.getElementById('buildPains').value),
+    },
+    environmental: {
+      load_level: document.getElementById('buildLoad').value,
+      decision_cycle: document.getElementById('buildDecision').value,
+      team_size: document.getElementById('buildTeamSize').value,
+      industry: document.getElementById('buildIndustry').value.trim() || null,
+      role: document.getElementById('buildRole').value.trim() || null,
+      current_pressures: [],
+    },
+    historical: {
+      solution_awareness: 'moderate',
+      brand_exposure: [],
+      past_failures: [],
+      trust_anchors: [],
+      message_fatigue_level: document.getElementById('buildFatigue').value,
+    },
+    semantic: {
+      tribal_vocabulary: toArr(document.getElementById('buildVocab').value),
+      jargon_to_avoid: [],
+      preferred_communication_style: 'direct',
+      content_formats_trusted: [],
+    },
+  };
+  setActiveICP(icp);
+}
+
+// ──────────────────────────────────────────────
+// ICP - GENERATE
+// ──────────────────────────────────────────────
+
+const GEN_SEEDS = {
+  demandgen: 'Head of Demand Gen at a 100-person Series B B2B SaaS company, under pressure to hit pipeline targets before board review, high message fatigue from vendor outreach.',
+  cmo:       'CMO at a 200-person Series B SaaS startup planning Series C fundraise in 12 months, needs to 3x pipeline with same team size.',
+  pmm:       'Senior Product Marketing Manager at a 75-person SaaS startup, launching a new product tier and responsible for all launch messaging and positioning.',
+};
+
+function fillGenSeed(key) {
+  document.getElementById('genSeedCampaign').value = GEN_SEEDS[key] || '';
+}
+
+async function generateICP() {
+  const btn = document.getElementById('genCampaignBtn');
+  const err = document.getElementById('genCampaignError');
+  const preview = document.getElementById('genResultPreview');
+  err.className = 'numi-alert';
+  preview.classList.remove('visible');
+
+  const seed = document.getElementById('genSeedCampaign').value.trim();
+  if (!seed) { showErr(err, 'Please describe the persona.'); return; }
+
+  setLoading(btn, true);
+  try {
+    const body = { seed_description: seed };
+    const industry = document.getElementById('genIndustryCampaign').value.trim();
+    const role     = document.getElementById('genRoleCampaign').value.trim();
+    if (industry) body.industry = industry;
+    if (role) body.role = role;
+
+    const r = await fetch(API + '/generate', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+    });
+    if (!r.ok) { const e = await r.json(); throw new Error(e.detail || r.statusText); }
+    const icp = await r.json();
+    setActiveICP(icp);
+
+    preview.innerHTML = `
+      <div class="gen-result-name">✓ Generated: ${icp.name}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">
+        ${renderICPPreviewChips(icp)}
+      </div>
+    `;
+    preview.classList.add('visible');
+  } catch(e) { showErr(err, 'Error: ' + e.message); }
+  finally { setLoading(btn, false); }
+}
+
+function renderICPPreviewChips(icp) {
+  const env  = icp.environmental || {};
+  const hist = icp.historical    || {};
+  const chips = [];
+  if (env.role)     chips.push(env.role);
+  if (env.industry) chips.push(env.industry);
+  if (env.load_level) chips.push('Load: ' + env.load_level);
+  if (hist.message_fatigue_level) chips.push('Fatigue: ' + hist.message_fatigue_level);
+  return chips.map(c => `<span class="numi-chip">${c}</span>`).join('');
+}
+
+// ──────────────────────────────────────────────
+// ICP - ACTIVE STATE
+// ──────────────────────────────────────────────
+
+function setActiveICP(icp) {
+  currentICP = icp;
+  updateICPBar();
+  updateRunHint();
+}
+
+function clearICP() {
+  currentICP = null;
+  document.getElementById('preset-preview').classList.remove('visible');
+  document.getElementById('genResultPreview').classList.remove('visible');
+  updateICPBar();
+  updateRunHint();
+}
+
+function updateICPBar() {
+  const bar = document.getElementById('icpActiveBar');
+  const nameEl = document.getElementById('icpActiveName');
+  if (currentICP) {
+    nameEl.textContent = 'ICP: ' + currentICP.name;
+    bar.style.display = 'flex';
+  } else {
+    bar.style.display = 'none';
+  }
+}
+
+// ──────────────────────────────────────────────
+// SIMULATION
+// ──────────────────────────────────────────────
+
+async function runSimulation() {
+  const err = document.getElementById('runError');
+  err.className = 'numi-alert';
+
+  const variantTexts = getVariantTexts().filter(v => v.content);
+  if (variantTexts.length === 0) {
+    showErr(err, 'Please add copy to at least one variant.');
+    return;
+  }
+  if (!currentICP) {
+    showErr(err, 'Please select or build an ICP profile first.');
+    return;
+  }
+
+  const channel = document.getElementById('campaignChannel').value;
+  const campaignName = document.getElementById('campaignName').value.trim() || 'Untitled Campaign';
+
+  const btn = document.getElementById('runBtn');
+  setLoading(btn, true);
+  document.getElementById('runBtnLabel').textContent = `Scoring ${variantTexts.length} variant${variantTexts.length > 1 ? 's' : ''}…`;
+
+  // Show results section with placeholders
+  const section = document.getElementById('results-section');
+  section.classList.add('visible');
+  document.getElementById('reportTitle').textContent = campaignName;
+  document.getElementById('reportMeta').textContent =
+    `ICP: ${currentICP.name} · Channel: ${channel} · ${variantTexts.length} variant${variantTexts.length > 1 ? 's' : ''} · ${new Date().toLocaleDateString()}`;
+
+  // Show placeholder cards
+  const cardsEl = document.getElementById('resultCards');
+  cardsEl.innerHTML = variantTexts.map((v, i) => `
+    <div class="result-card result-card--loading" id="rc-placeholder-${i}">
+      <div class="result-placeholder">
+        <div class="mini-spinner"></div>
+        <div class="result-placeholder-text">Scoring ${v.label}…</div>
+      </div>
+    </div>
+  `).join('');
+
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Run all score calls in parallel
+  const results = await Promise.all(
+    variantTexts.map(async (v, i) => {
+      try {
+        const r = await fetch(API + '/score', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: v.content, icp: currentICP, channel })
+        });
+        if (!r.ok) { const e = await r.json(); throw new Error(e.detail || r.statusText); }
+        const data = await r.json();
+        return { label: v.label, content: v.content, data, error: null };
+      } catch(e) {
+        return { label: v.label, content: v.content, data: null, error: e.message };
+      }
+    })
+  );
+
+  setLoading(btn, false);
+  document.getElementById('runBtnLabel').textContent = 'Run Simulation';
+
+  // Sort by score descending
+  results.sort((a, b) => {
+    const sa = a.data ? a.data.poa_score : -1;
+    const sb = b.data ? b.data.poa_score : -1;
+    return sb - sa;
+  });
+
+  cardsEl.innerHTML = results.map((r, rank) => renderResultCard(r, rank)).join('');
+
+  // Animate bars
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.comparison-bar-fill[data-width]').forEach(bar => {
+      bar.style.width = bar.dataset.width + '%';
+    });
+  });
+}
+
+function renderResultCard(result, rank) {
+  const isWinner = rank === 0 && result.data;
+  const cardClass = isWinner ? 'result-card result-card--winner' : 'result-card';
+
+  if (result.error) {
+    return `
+      <div class="${cardClass}">
+        <div class="result-card-header">
+          <div class="result-rank"><div class="result-rank-num">${rank + 1}</div></div>
+          <div class="result-meta">
+            <div class="result-variant-name">${result.label}</div>
+            <div class="result-copy-preview" style="color:var(--numi-red-hi)">Error: ${result.error}</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  const d = result.data;
+  const color = scoreColor(d.poa_score);
+  const badgeCls = scoreBadgeClass(d.poa_label);
+  const circumference = 2 * Math.PI * 24;
+  const dashOffset = circumference - (d.poa_score / 100) * circumference;
+  const dimKeys = ['psychographic', 'environmental', 'historical', 'semantic'];
+  const dimEmoji = { psychographic: '🧠', environmental: '🌍', historical: '📜', semantic: '💬' };
+
+  return `
+  <div class="${cardClass}" id="rc-${rank}">
+    <div class="result-card-header" onclick="toggleResultDetail(${rank})">
+      <div class="result-rank">
+        <div class="result-rank-num" style="color:${isWinner ? 'var(--numi-green)' : 'var(--numi-text-muted)'}">#${rank + 1}</div>
+        ${isWinner ? '<div class="result-rank-label">Best</div>' : ''}
+      </div>
+      <div class="result-meta">
+        <div class="result-variant-name">${result.label}</div>
+        <div class="result-copy-preview">${result.content.replace(/</g, '&lt;').slice(0, 100)}${result.content.length > 100 ? '…' : ''}</div>
+        <div style="margin-top:8px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="flex:1;max-width:300px">
+              <div class="comparison-bar-track" style="height:5px">
+                <div class="comparison-bar-fill" data-width="${d.poa_score}" style="width:0%;background:${color};height:100%;border-radius:3px;transition:width 0.9s cubic-bezier(0.4,0,0.2,1)"></div>
+              </div>
+            </div>
+            <span class="numi-badge ${badgeCls}" style="font-size:10px">${d.poa_label}</span>
+          </div>
+        </div>
+      </div>
+      <div class="result-score-col">
+        <div class="result-score-ring">
+          <svg width="60" height="60" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="24" fill="none" stroke="var(--numi-border-mid)" stroke-width="4"/>
+            <circle cx="30" cy="30" r="24" fill="none" stroke="${color}" stroke-width="4"
+              stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"
+              stroke-linecap="round"/>
+          </svg>
+          <div class="result-score-ring-inner">
+            <span class="result-score-num" style="color:${color}">${d.poa_score}</span>
+            <span class="result-score-unit">PoA</span>
+          </div>
+        </div>
+        <div class="result-expand-icon">▾</div>
+      </div>
+    </div>
+
+    <div class="result-detail">
+      <div class="result-overall-explanation">${d.overall_explanation}</div>
+
+      <div class="result-detail-grid">
+        ${dimKeys.map(k => {
+          const dim = (d.dimensions || {})[k];
+          if (!dim) return '';
+          const c = scoreColor(dim.score);
+          return `
+          <div class="dim-mini">
+            <div class="dim-mini-header">
+              <span class="dim-mini-name">${dimEmoji[k]} ${k}</span>
+              <span class="dim-mini-score" style="color:${c}">${dim.score}</span>
+            </div>
+            <div class="comparison-bar-track" style="margin-bottom:6px">
+              <div class="comparison-bar-fill" data-width="${dim.score}" style="width:0%;background:${c};height:100%;border-radius:2px;transition:width 0.9s cubic-bezier(0.4,0,0.2,1)"></div>
+            </div>
+            <div class="dim-mini-explanation">${dim.explanation}</div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="result-insights">
+        <div>
+          <h4 class="numi-insight-label numi-insight-label--strengths">✓ Strengths</h4>
+          <ul class="numi-insight-list numi-insight-list--strengths">
+            ${(d.top_strengths || []).map(s => `<li>${s}</li>`).join('')}
+          </ul>
+        </div>
+        <div>
+          <h4 class="numi-insight-label numi-insight-label--improvements">↑ Improvements</h4>
+          <ul class="numi-insight-list numi-insight-list--improvements">
+            ${(d.top_improvements || []).map(s => `<li>${s}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleResultDetail(rank) {
+  const card = document.getElementById('rc-' + rank);
+  if (!card) return;
+  const wasExpanded = card.classList.contains('expanded');
+  card.classList.toggle('expanded');
+  // Animate bars on expand
+  if (!wasExpanded) {
+    requestAnimationFrame(() => {
+      card.querySelectorAll('.comparison-bar-fill[data-width]').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+    });
+  }
+}
+
+// ──────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────
+
+function showErr(el, msg) { el.textContent = msg; el.className = 'numi-alert error'; }
+
+function setLoading(btn, on) {
+  btn.disabled = on;
+  if (on) btn.classList.add('numi-loading'); else btn.classList.remove('numi-loading');
+}
+
+function scoreColor(s) {
+  if (s >= 75) return 'var(--numi-green)';
+  if (s >= 55) return 'var(--numi-blue-hi)';
+  if (s >= 35) return 'var(--numi-yellow)';
+  return 'var(--numi-red-hi)';
+}
+
+function scoreBadgeClass(label) {
+  const m = {
+    'Very High': 'numi-badge numi-badge--positive',
+    'High':      'numi-badge numi-badge--positive',
+    'Moderate':  'numi-badge numi-badge--warning',
+    'Low':       'numi-badge numi-badge--danger',
+    'Very Low':  'numi-badge numi-badge--danger',
+  };
+  return m[label] || 'numi-badge numi-badge--warning';
+}
+</script>
+</body>
+</html>

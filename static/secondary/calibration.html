@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - Calibration Dashboard</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 28px 0 22px;
+    border-bottom: 1px solid var(--numi-border);
+  }
+
+  main { padding: 36px 0 80px; }
+
+  /* ── Summary stat bar ── */
+  .stat-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .stat-tile {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    padding: 20px 24px;
+    text-align: center;
+  }
+
+  .stat-tile .val {
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    font-family: var(--numi-font-mono);
+    color: var(--numi-accent-hi);
+    line-height: 1.1;
+  }
+
+  .stat-tile .lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--numi-text-muted);
+    margin-top: 5px;
+  }
+
+  .stat-tile.mae-good .val { color: var(--numi-green); }
+  .stat-tile.mae-warn .val { color: var(--numi-yellow); }
+  .stat-tile.mae-bad  .val { color: var(--numi-red); }
+
+  @media (max-width: 600px) { .stat-bar { grid-template-columns: 1fr; } }
+
+  /* ── Section headers ── */
+  .section-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .section-hd h2 {
+    font-size: 15px; font-weight: 600;
+  }
+
+  .section-hd p {
+    font-size: 12px; color: var(--numi-text-muted);
+  }
+
+  /* ── Campaign table ── */
+  .camp-table {
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+
+  .camp-table-head {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr 1.2fr;
+    padding: 10px 20px;
+    background: var(--numi-bg-overlay);
+    border-bottom: 1px solid var(--numi-border);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--numi-text-muted);
+    gap: 12px;
+  }
+
+  .camp-row {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr 1.2fr;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--numi-border);
+    align-items: center;
+    gap: 12px;
+    transition: background var(--numi-transition);
+  }
+
+  .camp-row:last-child { border-bottom: none; }
+  .camp-row:hover { background: var(--numi-bg-raised); }
+
+  .camp-icp { font-size: 13px; font-weight: 500; }
+  .camp-channel {
+    font-size: 11px;
+    font-family: var(--numi-font-mono);
+    color: var(--numi-text-muted);
+    margin-top: 2px;
+  }
+
+  .camp-score {
+    font-family: var(--numi-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .gap-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 3px 9px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .gap-badge.accurate {
+    background: var(--numi-green-dim);
+    color: var(--numi-green-hi);
+    border-color: var(--numi-green-border);
+  }
+
+  .gap-badge.over {
+    background: var(--numi-red-dim);
+    color: var(--numi-red-hi);
+    border-color: var(--numi-red-border);
+  }
+
+  .gap-badge.under {
+    background: var(--numi-yellow-dim);
+    color: var(--numi-yellow-hi);
+    border-color: var(--numi-yellow-border);
+  }
+
+  @media (max-width: 700px) {
+    .camp-table-head { display: none; }
+    .camp-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── ICP calibration state cards ── */
+  .icp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .icp-card {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    padding: 20px;
+  }
+
+  .icp-card-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .icp-name { font-size: 14px; font-weight: 600; }
+  .icp-meta { font-size: 11px; color: var(--numi-text-muted); margin-top: 3px; font-family: var(--numi-font-mono); }
+
+  .icp-mae {
+    text-align: right;
+  }
+
+  .icp-mae .val {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--numi-font-mono);
+    line-height: 1;
+  }
+
+  .icp-mae .lbl {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--numi-text-muted);
+    margin-top: 3px;
+  }
+
+  .weight-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .weight-dim {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--numi-text-muted);
+    width: 100px;
+    flex-shrink: 0;
+  }
+
+  .weight-bar-track {
+    flex: 1;
+    height: 5px;
+    background: var(--numi-bg-sunken);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .weight-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--numi-accent);
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .weight-val {
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--numi-font-mono);
+    color: var(--numi-accent-hi);
+    width: 38px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .weight-default-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .weight-default-dot.changed { background: var(--numi-yellow); }
+  .weight-default-dot.default { background: transparent; }
+
+  /* ── Mini accuracy sparkline table ── */
+  .history-mini {
+    margin-top: 12px;
+    border-top: 1px solid var(--numi-border);
+    padding-top: 10px;
+  }
+
+  .history-mini-title {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--numi-text-muted);
+    margin-bottom: 6px;
+  }
+
+  .history-mini-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: var(--numi-font-mono);
+    color: var(--numi-text-muted);
+    padding: 3px 0;
+    border-bottom: 1px solid var(--numi-border);
+  }
+
+  .history-mini-row:last-child { border-bottom: none; }
+  .history-mini-row .gap-val { font-weight: 600; }
+  .history-mini-row .gap-pos { color: var(--numi-red); }
+  .history-mini-row .gap-neg { color: var(--numi-yellow-hi); }
+  .history-mini-row .gap-ok  { color: var(--numi-green); }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 64px 24px;
+    border: 1px dashed var(--numi-border-mid);
+    border-radius: var(--numi-radius-xl);
+    margin-bottom: 40px;
+  }
+
+  .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .empty-state p { font-size: 13px; color: var(--numi-text-muted); max-width: 420px; margin: 0 auto 20px; line-height: 1.6; }
+
+  /* ── Nav links in header ── */
+  .nav-links {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .nav-link {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--numi-text-muted);
+    text-decoration: none;
+    padding: 5px 12px;
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-md);
+    transition: all var(--numi-transition);
+  }
+
+  .nav-link:hover {
+    color: var(--numi-text);
+    border-color: var(--numi-border-strong);
+    background: var(--numi-bg-raised);
+  }
+
+  .nav-link.active {
+    color: var(--numi-accent-hi);
+    border-color: var(--numi-accent-border);
+    background: var(--numi-accent-subtle);
+  }
+
+  /* ── Error banner ── */
+  .error-banner {
+    background: var(--numi-red-dim);
+    border: 1px solid var(--numi-red-border);
+    border-radius: var(--numi-radius-md);
+    color: var(--numi-red-hi);
+    padding: 11px 16px;
+    font-size: 13px;
+    margin-bottom: 24px;
+    display: none;
+  }
+
+  /* ── Refresh button ── */
+  .refresh-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="numi-logo">⚡</div>
+    <div class="numi-logo-text">
+      <h1>Numi</h1>
+      <p>Calibration Dashboard</p>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Score</a>
+      <a href="/campaign" class="nav-link">Simulate</a>
+      <a href="/calibration" class="nav-link active">Calibration</a>
+      <a href="/portfolio" class="nav-link">Portfolio</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="errorBanner" class="error-banner"></div>
+
+    <!-- Summary stats -->
+    <div class="stat-bar" id="statBar">
+      <div class="stat-tile">
+        <span class="val" id="statTotal">-</span>
+        <span class="lbl">Campaigns Tracked</span>
+      </div>
+      <div class="stat-tile">
+        <span class="val" id="statCalibrated">-</span>
+        <span class="lbl">Results Ingested</span>
+      </div>
+      <div class="stat-tile" id="statMaeTile">
+        <span class="val" id="statMae">-</span>
+        <span class="lbl">Mean Absolute Error (pts)</span>
+      </div>
+    </div>
+
+    <div class="refresh-row">
+      <button class="numi-btn numi-btn--secondary numi-btn--sm" onclick="load()">↻ Refresh</button>
+    </div>
+
+    <!-- Campaign accuracy table -->
+    <div class="section-hd">
+      <div>
+        <h2>Campaign Accuracy</h2>
+        <p>Predicted PoA vs. real-world conversion rate per campaign</p>
+      </div>
+    </div>
+
+    <div id="campTableWrap">
+      <div class="empty-state" id="campEmpty" style="display:none">
+        <div class="icon">📊</div>
+        <h3>No calibration data yet</h3>
+        <p>
+          To start calibrating, register a campaign prediction with
+          <code style="font-family:var(--numi-font-mono);font-size:12px">POST /campaigns</code>,
+          then ingest real-world results with
+          <code style="font-family:var(--numi-font-mono);font-size:12px">POST /campaigns/{id}/results</code>.
+        </p>
+        <a href="/" class="numi-btn numi-btn--primary numi-btn--sm">Score Copy →</a>
+      </div>
+
+      <div class="camp-table" id="campTable" style="display:none">
+        <div class="camp-table-head">
+          <span>ICP</span>
+          <span>Channel</span>
+          <span>Predicted PoA</span>
+          <span>Actual Rate</span>
+          <span>Gap</span>
+          <span>Status</span>
+        </div>
+        <div id="campRows"></div>
+      </div>
+    </div>
+
+    <!-- ICP calibration states -->
+    <div class="section-hd" style="margin-top:8px">
+      <div>
+        <h2>ICP Model Calibration</h2>
+        <p>Dimension weights adjusted per ICP based on campaign feedback</p>
+      </div>
+    </div>
+
+    <div id="icpGridWrap">
+      <div class="empty-state" id="icpEmpty" style="display:none">
+        <div class="icon">🎯</div>
+        <h3>No ICP models calibrated yet</h3>
+        <p>
+          After ingesting results for ≥2 campaigns on the same ICP, Numi automatically
+          adjusts that ICP's dimension weights to improve future prediction accuracy.
+        </p>
+      </div>
+      <div class="icp-grid" id="icpGrid"></div>
+    </div>
+  </main>
+
+  <footer class="numi-footer">
+    <span>Numi ICP Engine</span>
+    <span id="lastRefreshed"></span>
+  </footer>
+</div>
+
+<script>
+const DEFAULT_WEIGHTS = { psychographic: 0.35, environmental: 0.25, historical: 0.20, semantic: 0.20 };
+const DIM_ORDER = ['psychographic', 'environmental', 'historical', 'semantic'];
+
+function scoreColor(poa) {
+  if (poa >= 60) return 'var(--numi-green)';
+  if (poa >= 40) return 'var(--numi-blue-hi)';
+  if (poa >= 20) return 'var(--numi-yellow)';
+  return 'var(--numi-red)';
+}
+
+function maeClass(mae) {
+  if (mae === null || mae === undefined) return '';
+  if (mae <= 10) return 'mae-good';
+  if (mae <= 20) return 'mae-warn';
+  return 'mae-bad';
+}
+
+function gapBadge(gap, label) {
+  if (label === 'Accurate') {
+    return `<span class="gap-badge accurate">✓ Accurate</span>`;
+  } else if (label === 'Over-predicted') {
+    return `<span class="gap-badge over">↑ Over +${Math.abs(gap).toFixed(1)}</span>`;
+  } else {
+    return `<span class="gap-badge under">↓ Under −${Math.abs(gap).toFixed(1)}</span>`;
+  }
+}
+
+function gapClass(gap) {
+  const a = Math.abs(gap);
+  if (a <= 5) return 'gap-ok';
+  if (gap > 0) return 'gap-pos';
+  return 'gap-neg';
+}
+
+function fmtDate(iso) {
+  if (!iso) return '-';
+  try {
+    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch { return iso; }
+}
+
+function renderCampaignRows(summaries) {
+  if (!summaries || summaries.length === 0) {
+    document.getElementById('campTable').style.display = 'none';
+    document.getElementById('campEmpty').style.display = '';
+    return;
+  }
+  document.getElementById('campTable').style.display = '';
+  document.getElementById('campEmpty').style.display = 'none';
+
+  const rows = summaries.map(s => `
+    <div class="camp-row">
+      <div>
+        <div class="camp-icp">${esc(s.icp_name)}</div>
+        <div class="camp-channel">${esc(s.channel)} · ${fmtDate(s.created_at)}</div>
+      </div>
+      <div class="camp-score" style="color:${scoreColor(s.predicted_poa)}">${s.predicted_poa.toFixed(1)}%</div>
+      <div class="camp-score" style="color:var(--numi-text-sub)">${s.actual_rate.toFixed(1)}%</div>
+      <div class="camp-score" style="color:${s.gap > 5 ? 'var(--numi-red)' : s.gap < -5 ? 'var(--numi-yellow)' : 'var(--numi-green)'}">
+        ${s.gap > 0 ? '+' : ''}${s.gap.toFixed(1)}
+      </div>
+      <div>${gapBadge(s.gap, s.gap_label)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('campRows').innerHTML = rows;
+}
+
+function renderICPCards(states) {
+  const grid = document.getElementById('icpGrid');
+  const empty = document.getElementById('icpEmpty');
+
+  if (!states || states.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = states.map(s => {
+    const weights = s.dimension_weights;
+    const isCalibrated = s.calibration_count >= 2;
+
+    const weightRows = DIM_ORDER.map(dim => {
+      const w = weights[dim] || 0;
+      const def = DEFAULT_WEIGHTS[dim] || 0;
+      const changed = Math.abs(w - def) > 0.005;
+      const pct = (w * 100).toFixed(1);
+      const barPct = Math.round(w * 100);
+      return `
+        <div class="weight-row">
+          <span class="weight-dim">${dim}</span>
+          <div class="weight-bar-track">
+            <div class="weight-bar-fill" style="width:${barPct}%"></div>
+          </div>
+          <span class="weight-val">${pct}%</span>
+          <div class="weight-default-dot ${changed ? 'changed' : 'default'}" title="${changed ? 'Adjusted from default' : 'At default'}"></div>
+        </div>
+      `;
+    }).join('');
+
+    // Last 3 history entries
+    const hist = (s.accuracy_history || []).slice(-3).reverse();
+    const histHtml = hist.length > 0 ? `
+      <div class="history-mini">
+        <div class="history-mini-title">Recent campaigns</div>
+        ${hist.map(h => `
+          <div class="history-mini-row">
+            <span>${h.predicted_poa.toFixed(1)}% → ${h.actual_rate.toFixed(1)}%</span>
+            <span class="gap-val ${gapClass(h.gap)}">${h.gap > 0 ? '+' : ''}${h.gap.toFixed(1)}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    const maeVal = s.mean_absolute_error;
+    const maeColor = maeVal <= 10 ? 'var(--numi-green)' : maeVal <= 20 ? 'var(--numi-yellow)' : 'var(--numi-red)';
+
+    return `
+      <div class="icp-card">
+        <div class="icp-card-head">
+          <div>
+            <div class="icp-name">${esc(s.icp_name)}</div>
+            <div class="icp-meta">${s.calibration_count} campaign${s.calibration_count !== 1 ? 's' : ''} calibrated</div>
+          </div>
+          <div class="icp-mae">
+            <div class="val" style="color:${maeColor}">${maeVal.toFixed(1)}</div>
+            <div class="lbl">MAE</div>
+          </div>
+        </div>
+        ${weightRows}
+        ${histHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function esc(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function load() {
+  document.getElementById('errorBanner').style.display = 'none';
+  try {
+    const res = await fetch('/calibration/dashboard');
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    const data = await res.json();
+
+    // Stats
+    document.getElementById('statTotal').textContent = data.total_campaigns ?? '0';
+    document.getElementById('statCalibrated').textContent = data.calibrated_campaigns ?? '0';
+
+    const mae = data.mean_absolute_error;
+    const maeTile = document.getElementById('statMaeTile');
+    maeTile.className = 'stat-tile ' + maeClass(mae);
+    document.getElementById('statMae').textContent = mae !== null && mae !== undefined ? mae.toFixed(1) : '-';
+
+    renderCampaignRows(data.campaign_summaries || []);
+    renderICPCards(data.icp_calibration_states || []);
+
+    document.getElementById('lastRefreshed').textContent =
+      'Refreshed ' + new Date().toLocaleTimeString();
+
+  } catch (err) {
+    const banner = document.getElementById('errorBanner');
+    banner.textContent = 'Failed to load dashboard: ' + err.message;
+    banner.style.display = 'block';
+  }
+}
+
+load();
+</script>
+</body>
+</html>

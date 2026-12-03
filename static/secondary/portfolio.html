@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Numi - Channel Portfolio</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="/static/numi-brand.css" />
+<style>
+  .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 28px 0 22px;
+    border-bottom: 1px solid var(--numi-border);
+  }
+
+  main { padding: 36px 0 80px; }
+
+  /* ── Nav ── */
+  .nav-links {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .nav-link {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--numi-text-muted);
+    text-decoration: none;
+    padding: 5px 12px;
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-md);
+    transition: all var(--numi-transition);
+  }
+
+  .nav-link:hover {
+    color: var(--numi-text);
+    border-color: var(--numi-border-strong);
+    background: var(--numi-bg-raised);
+  }
+
+  .nav-link.active {
+    color: var(--numi-accent-hi);
+    border-color: var(--numi-accent-border);
+    background: var(--numi-accent-subtle);
+  }
+
+  /* ── Summary stat bar ── */
+  .stat-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .stat-tile {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    padding: 20px 24px;
+    text-align: center;
+  }
+
+  .stat-tile .val {
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    font-family: var(--numi-font-mono);
+    color: var(--numi-accent-hi);
+    line-height: 1.1;
+  }
+
+  .stat-tile .lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--numi-text-muted);
+    margin-top: 5px;
+  }
+
+  @media (max-width: 600px) { .stat-bar { grid-template-columns: 1fr; } }
+
+  /* ── Quiet channel callout ── */
+  .quiet-callout {
+    display: none;
+    background: var(--numi-yellow-dim);
+    border: 1px solid var(--numi-yellow-border);
+    border-radius: var(--numi-radius-xl);
+    padding: 14px 20px;
+    margin-bottom: 24px;
+  }
+
+  .quiet-callout-hd {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--numi-yellow-hi);
+    margin-bottom: 6px;
+  }
+
+  .quiet-callout ul {
+    margin: 0;
+    padding: 0 0 0 16px;
+    list-style: disc;
+  }
+
+  .quiet-callout li {
+    font-size: 13px;
+    color: var(--numi-yellow-hi);
+    margin-bottom: 3px;
+  }
+
+  /* ── Channel cards grid ── */
+  .section-hd {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .section-hd h2 { font-size: 15px; font-weight: 600; }
+
+  .section-hd .window-note {
+    font-size: 12px;
+    color: var(--numi-text-muted);
+  }
+
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .ch-card {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    padding: 20px 22px 16px;
+    cursor: pointer;
+    transition: border-color var(--numi-transition), box-shadow var(--numi-transition);
+    text-decoration: none;
+    display: block;
+  }
+
+  .ch-card:hover {
+    border-color: var(--numi-border-strong);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .ch-card.quiet {
+    border-color: var(--numi-yellow-border);
+    background: var(--numi-yellow-dim);
+  }
+
+  /* Card top row: icon + name + last-seen */
+  .ch-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .ch-icon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--numi-bg-sunken);
+    border-radius: var(--numi-radius-md);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .ch-meta { flex: 1; min-width: 0; }
+
+  .ch-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--numi-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ch-last {
+    font-size: 11px;
+    color: var(--numi-text-muted);
+    margin-top: 1px;
+  }
+
+  .ch-last.stale { color: var(--numi-red); }
+
+  /* Score + trend */
+  .ch-score-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ch-score-val {
+    font-size: 32px;
+    font-weight: 700;
+    font-family: var(--numi-font-mono);
+    line-height: 1;
+    color: var(--numi-accent-hi);
+  }
+
+  .ch-score-val.score-high  { color: var(--numi-green); }
+  .ch-score-val.score-mid   { color: var(--numi-yellow); }
+  .ch-score-val.score-low   { color: var(--numi-red); }
+
+  .ch-score-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--numi-text-muted);
+  }
+
+  .ch-trend {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--numi-font-mono);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .ch-trend.up   { color: var(--numi-green); }
+  .ch-trend.down { color: var(--numi-red); }
+  .ch-trend.flat { color: var(--numi-text-muted); }
+
+  /* Stat pills row */
+  .ch-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .pill {
+    font-size: 11px;
+    font-family: var(--numi-font-mono);
+    padding: 3px 8px;
+    background: var(--numi-bg-sunken);
+    border-radius: var(--numi-radius-sm);
+    color: var(--numi-text-sub);
+    white-space: nowrap;
+  }
+
+  .pill.accuracy-good { background: var(--numi-green-dim); color: var(--numi-green-hi); }
+  .pill.accuracy-warn { background: var(--numi-yellow-dim); color: var(--numi-yellow-hi); }
+  .pill.accuracy-bad  { background: var(--numi-red-dim);    color: var(--numi-red-hi); }
+
+  /* Card footer */
+  .ch-footer {
+    font-size: 11px;
+    color: var(--numi-text-muted);
+    padding-top: 10px;
+    border-top: 1px solid var(--numi-border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ch-footer-arrow {
+    margin-left: auto;
+    color: var(--numi-text-disabled);
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    padding: 60px 24px;
+    text-align: center;
+  }
+
+  .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .empty-state p {
+    font-size: 13px;
+    color: var(--numi-text-muted);
+    max-width: 400px;
+    margin: 0 auto 20px;
+    line-height: 1.6;
+  }
+
+  /* ── Error banner ── */
+  .error-banner {
+    background: var(--numi-red-dim);
+    border: 1px solid var(--numi-red-border);
+    border-radius: var(--numi-radius-md);
+    color: var(--numi-red-hi);
+    padding: 11px 16px;
+    font-size: 13px;
+    margin-bottom: 24px;
+    display: none;
+  }
+
+  /* ── Loading skeleton ── */
+  .skeleton {
+    background: linear-gradient(90deg, var(--numi-bg-sunken) 25%, var(--numi-bg-overlay) 50%, var(--numi-bg-sunken) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+    border-radius: var(--numi-radius-md);
+  }
+
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .skeleton-card {
+    background: var(--numi-bg-raised);
+    border: 1px solid var(--numi-border);
+    border-radius: var(--numi-radius-xl);
+    padding: 20px 22px;
+    height: 180px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="numi-logo">⚡</div>
+    <div class="numi-logo-text">
+      <h1>Numi</h1>
+      <p>Channel Portfolio</p>
+    </div>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Score</a>
+      <a href="/campaign" class="nav-link">Simulate</a>
+      <a href="/calibration" class="nav-link">Calibration</a>
+      <a href="/portfolio" class="nav-link active">Portfolio</a>
+      <a href="/experiments" class="nav-link">Experiments</a>
+      <a href="/digest" class="nav-link">Digest</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="errorBanner" class="error-banner"></div>
+
+    <!-- Summary stats -->
+    <div class="stat-bar" id="statBar">
+      <div class="stat-tile">
+        <span class="val" id="statChannels">-</span>
+        <span class="lbl">Active Channels</span>
+      </div>
+      <div class="stat-tile">
+        <span class="val" id="statScored">-</span>
+        <span class="lbl">Pieces Scored (30d)</span>
+      </div>
+      <div class="stat-tile">
+        <span class="val" id="statAvgPoa">-</span>
+        <span class="lbl">Avg PoA Score</span>
+      </div>
+    </div>
+
+    <!-- Quiet channel callout -->
+    <div class="quiet-callout" id="quietCallout">
+      <div class="quiet-callout-hd">⚠ Quiet Channels</div>
+      <ul id="quietList"></ul>
+    </div>
+
+    <!-- Channel cards -->
+    <div class="section-hd">
+      <h2>Channel Breakdown</h2>
+      <span class="window-note">Past 30 days · Click a channel to filter history</span>
+    </div>
+
+    <div class="channel-grid" id="channelGrid">
+      <!-- skeleton while loading -->
+      <div class="skeleton-card"><div class="skeleton" style="width:60%;height:14px;margin-bottom:10px;"></div><div class="skeleton" style="width:40%;height:32px;margin-bottom:12px;"></div><div class="skeleton" style="width:80%;height:11px;"></div></div>
+      <div class="skeleton-card"><div class="skeleton" style="width:60%;height:14px;margin-bottom:10px;"></div><div class="skeleton" style="width:40%;height:32px;margin-bottom:12px;"></div><div class="skeleton" style="width:80%;height:11px;"></div></div>
+      <div class="skeleton-card"><div class="skeleton" style="width:60%;height:14px;margin-bottom:10px;"></div><div class="skeleton" style="width:40%;height:32px;margin-bottom:12px;"></div><div class="skeleton" style="width:80%;height:11px;"></div></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CHANNEL_META = {
+  linkedin:         { icon: '💼', label: 'LinkedIn' },
+  cold_email:       { icon: '✉️', label: 'Cold Email' },
+  ad_copy:          { icon: '📢', label: 'Ad Copy' },
+  blog_post:        { icon: '📝', label: 'Blog Post' },
+  sms:              { icon: '📱', label: 'SMS' },
+  landing_page:     { icon: '🖥', label: 'Landing Page' },
+  cold_call_script: { icon: '📞', label: 'Cold Call Script' },
+  outbound_dm:      { icon: '💬', label: 'Outbound DM' },
+};
+
+function scoreCls(s) {
+  if (s == null) return '';
+  if (s >= 70) return 'score-high';
+  if (s >= 50) return 'score-mid';
+  return 'score-low';
+}
+
+function accuracyCls(a) {
+  if (a == null) return '';
+  if (a >= 70) return 'accuracy-good';
+  if (a >= 50) return 'accuracy-warn';
+  return 'accuracy-bad';
+}
+
+function trendHtml(t) {
+  if (t == null) return '<span class="ch-trend flat">— no prior data</span>';
+  if (t > 0)  return `<span class="ch-trend up">▲ +${t.toFixed(1)}</span>`;
+  if (t < 0)  return `<span class="ch-trend down">▼ ${t.toFixed(1)}</span>`;
+  return '<span class="ch-trend flat">— flat</span>';
+}
+
+function relativeTime(isoStr, daysSince) {
+  if (daysSince == null) return 'No activity';
+  if (daysSince === 0) return 'Today';
+  if (daysSince === 1) return 'Yesterday';
+  if (daysSince < 7)  return `${daysSince}d ago`;
+  if (daysSince < 30) return `${Math.floor(daysSince / 7)}w ago`;
+  return `${Math.floor(daysSince / 30)}mo ago`;
+}
+
+function renderCard(ch) {
+  const meta = CHANNEL_META[ch.channel] || { icon: '📊', label: ch.channel };
+  const isQuiet = (ch.days_since_activity || 0) >= 14;
+  const scoreVal = ch.avg_score != null ? ch.avg_score.toFixed(0) : '—';
+  const lastStr = relativeTime(ch.last_activity, ch.days_since_activity);
+  const staleClass = isQuiet ? 'stale' : '';
+
+  const accuracyPill = ch.accuracy != null
+    ? `<span class="pill ${accuracyCls(ch.accuracy)}">${ch.accuracy}% accurate</span>`
+    : '';
+
+  const publishedPill = ch.pieces_published > 0
+    ? `<span class="pill">${ch.pieces_published} published</span>`
+    : '';
+
+  const coveragePill = ch.pieces_published > 0 && ch.outcome_coverage > 0
+    ? `<span class="pill">${ch.outcome_coverage}% outcomes</span>`
+    : '';
+
+  return `
+    <a class="ch-card${isQuiet ? ' quiet' : ''}" href="/?channel=${encodeURIComponent(ch.channel)}" title="View ${meta.label} history">
+      <div class="ch-card-top">
+        <div class="ch-icon">${meta.icon}</div>
+        <div class="ch-meta">
+          <div class="ch-name">${meta.label}</div>
+          <div class="ch-last ${staleClass}">Last: ${lastStr}</div>
+        </div>
+      </div>
+
+      <div class="ch-score-row">
+        <span class="ch-score-val ${scoreCls(ch.avg_score)}">${scoreVal}</span>
+        <span class="ch-score-label">avg PoA</span>
+        ${trendHtml(ch.score_trend)}
+      </div>
+
+      <div class="ch-pills">
+        <span class="pill">${ch.pieces_scored} scored</span>
+        ${publishedPill}
+        ${coveragePill}
+        ${accuracyPill}
+      </div>
+
+      <div class="ch-footer">
+        <span>View history</span>
+        <span class="ch-footer-arrow">→</span>
+      </div>
+    </a>`;
+}
+
+async function load() {
+  try {
+    const res = await fetch('/portfolio/data');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    render(data);
+  } catch (e) {
+    document.getElementById('errorBanner').style.display = 'block';
+    document.getElementById('errorBanner').textContent = `Failed to load portfolio: ${e.message}`;
+    document.getElementById('channelGrid').innerHTML = '';
+  }
+}
+
+function render(data) {
+  const channels = data.channels || [];
+
+  // Stats
+  const totalScored = channels.reduce((s, c) => s + c.pieces_scored, 0);
+  const scores = channels.filter(c => c.avg_score != null).map(c => c.avg_score);
+  const globalAvg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(0) : '—';
+
+  document.getElementById('statChannels').textContent = channels.length || '0';
+  document.getElementById('statScored').textContent   = totalScored || '0';
+  document.getElementById('statAvgPoa').textContent   = globalAvg;
+
+  // Quiet callout
+  const quiet = data.quiet_channels || [];
+  if (quiet.length > 0) {
+    document.getElementById('quietCallout').style.display = 'block';
+    document.getElementById('quietList').innerHTML = quiet.map(q => {
+      const meta = CHANNEL_META[q.channel] || { label: q.channel };
+      const days = q.days_since_activity;
+      const msg = days != null ? `quiet for ${days} days` : 'no activity yet';
+      return `<li>${meta.label} — ${msg}. Is this intentional?</li>`;
+    }).join('');
+  }
+
+  // Cards
+  const grid = document.getElementById('channelGrid');
+  if (channels.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="icon">📊</div>
+        <h3>No channel activity yet</h3>
+        <p>Score some marketing copy across LinkedIn, email, or ad channels. After your first 30 days of scoring, this view will show your full GTM motion at a glance.</p>
+        <a href="/" class="numi-btn numi-btn--primary numi-btn--sm">Score Copy →</a>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = channels.map(renderCard).join('');
+}
+
+load();
+</script>
+</body>
+</html>
